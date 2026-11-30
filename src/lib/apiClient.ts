@@ -149,6 +149,11 @@ import type {
 } from "@/types/kerjaSama";
 import type { ShippingActivityReportResponse } from "@/types/laporanAktivitasPengiriman";
 import type {
+  DashboardPopupItem,
+  DashboardPopupListResponse,
+  DashboardPopupMutateResponse,
+} from "@/types/dashboardPopup";
+import type {
   ProductListResponse,
   ProductDetailResponse,
   CreateProductPayload,
@@ -2752,6 +2757,59 @@ export const deleteFlatShippingRate = async (
   id: number
 ): Promise<{ status?: string; message?: string }> => {
   const res = await apiClient.delete(`/admin/flat-shipping-rates/${id}`);
+  return res.data;
+};
+
+// ── Popup/banner dashboard ────────────────────────────────────────────────
+
+/** GET /admin/dashboard-popups — admin, semua item (aktif & nonaktif). Permission: dashboard-popups.index */
+export const getDashboardPopups =
+  async (): Promise<DashboardPopupListResponse> => {
+    const res = await apiClient.get<DashboardPopupListResponse>(
+      "/admin/dashboard-popups"
+    );
+    return res.data;
+  };
+
+/** GET /admin/dashboard-popups/active — semua role login, tanpa permission khusus. */
+export const getActiveDashboardPopups = async (): Promise<
+  DashboardPopupItem[]
+> => {
+  const res = await apiClient.get<DashboardPopupListResponse>(
+    "/admin/dashboard-popups/active"
+  );
+  return res.data.data ?? [];
+};
+
+/** POST /admin/dashboard-popups (multipart) — permission: dashboard-popups.store */
+export const createDashboardPopup = async (
+  formData: FormData
+): Promise<DashboardPopupMutateResponse> => {
+  const res = await apiClient.post<DashboardPopupMutateResponse>(
+    "/admin/dashboard-popups",
+    formData
+  );
+  return res.data;
+};
+
+/** POST /admin/dashboard-popups/{id} + _method=PUT (multipart) — permission: dashboard-popups.update */
+export const updateDashboardPopup = async (
+  id: number,
+  formData: FormData
+): Promise<DashboardPopupMutateResponse> => {
+  formData.append("_method", "PUT");
+  const res = await apiClient.post<DashboardPopupMutateResponse>(
+    `/admin/dashboard-popups/${id}`,
+    formData
+  );
+  return res.data;
+};
+
+/** DELETE /admin/dashboard-popups/{id} — permission: dashboard-popups.destroy */
+export const deleteDashboardPopup = async (
+  id: number
+): Promise<{ success: boolean; message?: string }> => {
+  const res = await apiClient.delete(`/admin/dashboard-popups/${id}`);
   return res.data;
 };
 

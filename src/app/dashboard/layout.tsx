@@ -1,5 +1,6 @@
 import { AuthProvider } from "@/context/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { DashboardPopup } from "@/components/dashboard-popup";
 import { Poppins } from "next/font/google";
 import type { Metadata } from "next";
 
@@ -79,6 +80,7 @@ export default function DashboardLayout({
         <div className={`${poppins.variable} font-sans antialiased`}>
           {children}
         </div>
+        <DashboardPopup />
       </ProtectedRoute>
     </AuthProvider>
   );

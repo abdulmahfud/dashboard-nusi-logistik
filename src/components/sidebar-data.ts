@@ -34,6 +34,7 @@ import {
   ShieldAlert,
   Building2,
   Users,
+  ImageIcon,
 } from "lucide-react";
 
 /**
@@ -311,6 +312,12 @@ export const sidebarData = {
       url: "/dashboard/payment-gateway-settings",
       icon: CreditCard,
       permission: "payments.gateway_settings.update",
+    },
+    {
+      title: "Popup Dashboard",
+      url: "/dashboard/dashboard-popup",
+      icon: ImageIcon,
+      permission: "dashboard-popups.index",
     },
     {
       title: "Grup Ekspedisi",
