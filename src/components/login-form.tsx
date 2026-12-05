@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormEvent, useEffect, useState } from "react";
 import { ApiService } from "@/lib/ApiService";
-import { GoogleLogin } from "@react-oauth/google";
+import { GoogleLoginButton } from "@/components/google-login-button";
 import { deleteCookie } from "cookies-next";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
@@ -234,15 +234,12 @@ export function LoginForm({
       </div>
 
       <div className={cn("flex justify-center", isGoogleLoading && "pointer-events-none opacity-60")}>
-        <GoogleLogin
+        <GoogleLoginButton
           onSuccess={(credentialResponse) =>
             void handleGoogleCredential(credentialResponse.credential)
           }
           onError={() => toast.error("Login Google gagal. Silakan coba lagi.")}
-          theme="outline"
-          size="large"
           text="continue_with"
-          width="384"
         />
       </div>
 

@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import Link from "next/link";
 import apiClient from "@/lib/apiClient";
 import { loginWithGoogle, registerCorporate } from "@/lib/apiClient";
-import { GoogleLogin } from "@react-oauth/google";
+import { GoogleLoginButton } from "@/components/google-login-button";
 import { AxiosError } from "axios";
 import { extractLoginPayload, persistLoginAndRedirect } from "@/lib/auth-session";
 import { RegisterFormData, RegisterError, FormErrors } from "@/types/register";
@@ -521,17 +521,14 @@ export function RegisterForm({
                 isGoogleLoading && "pointer-events-none opacity-60"
               )}
             >
-              <GoogleLogin
+              <GoogleLoginButton
                 onSuccess={(credentialResponse) =>
                   void handleGoogleCredential(credentialResponse.credential)
                 }
                 onError={() =>
                   toast.error("Daftar dengan Google gagal. Silakan coba lagi.")
                 }
-                theme="outline"
-                size="large"
                 text="signup_with"
-                width="384"
               />
             </div>
             <div className="mb-5 flex items-center gap-3 text-sm text-slate-400">
