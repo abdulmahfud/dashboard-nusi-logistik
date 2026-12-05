@@ -22,6 +22,13 @@ export interface WalletSummaryData {
   total_usage: number | string;
   total_withdraw: number | string;
   total_cod_income: number | string;
+  /**
+   * Snapshot, bukan total bulanan seperti field lain di atas - nilai barang
+   * (item_value) dari semua order COD milik user yang belum
+   * sampai_tujuan/dibatalkan/retur. Baru jadi saldo riil (wallet balance)
+   * setelah settlement saat paket benar-benar sampai.
+   */
+  estimated_cod_balance: number | string;
   transactions_count: number;
   /** Transaksi paling baru secara keseluruhan, tidak dibatasi bulan. */
   last_transaction_at: string | null;

@@ -32,6 +32,11 @@ export function SectionCardsBalance() {
   );
   const [withdrawLoading, setWithdrawLoading] = useState(false);
 
+  const [estimatedCodBalance, setEstimatedCodBalance] = useState<
+    string | number | undefined
+  >(undefined);
+  const [estimatedLoading, setEstimatedLoading] = useState(false);
+
   const loadBalance = async () => {
     setBalanceLoading(true);
     setBalanceError(null);
@@ -52,13 +57,16 @@ export function SectionCardsBalance() {
 
   const loadWithdrawSummary = async () => {
     setWithdrawLoading(true);
+    setEstimatedLoading(true);
     try {
       const res = await getWalletSummary();
       setTotalWithdraw(res.data?.total_withdraw);
+      setEstimatedCodBalance(res.data?.estimated_cod_balance);
     } catch (err) {
       console.error("Failed to fetch withdraw summary:", err);
     } finally {
       setWithdrawLoading(false);
+      setEstimatedLoading(false);
     }
   };
 
@@ -137,8 +145,12 @@ export function SectionCardsBalance() {
           </span>
           <p className="text-sm font-medium text-slate-600">Saldo Estimasi</p>
         </div>
-        <p className="mt-3 text-2xl font-bold text-slate-900">Rp0</p>
-        <p className="mt-1 text-xs text-slate-400">Saldo yang sedang diproses</p>
+        <p className="mt-3 text-2xl font-bold text-slate-900">
+          {estimatedLoading ? "Memuat..." : formatIdrDisplay(estimatedCodBalance)}
+        </p>
+        <p className="mt-1 text-xs text-slate-400">
+          Nilai barang dari paket COD yang belum terkirim
+        </p>
       </div>
     </div>
   );
