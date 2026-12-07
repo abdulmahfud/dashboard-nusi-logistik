@@ -160,7 +160,12 @@ function OrderRow({
   onDelete: () => void;
 }) {
   const dt = formatDateTimeId(order.created_at);
-  const isCod = order.service_type_code === "cod";
+  // OrderResource/service_code is always stored uppercase ("COD"/"REGULER",
+  // confirmed live against the BE) - compare case-insensitively rather than
+  // assuming lowercase, which never matched and made every COD row here
+  // fall through to the non-COD branches (the "COD: Rp X" line below never
+  // rendered either).
+  const isCod = order.service_type_code?.toUpperCase() === "COD";
   const detail = getDetail(order);
   const itemValue = Number(order.item_value) || 0;
   const codValue = Number(order.cod_value) || 0;
