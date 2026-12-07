@@ -287,19 +287,25 @@ function OrderRow({
                 </p>
               )}
               {isCod && <p>COD: {formatRupiah(codValue)}</p>}
-              <p className="inline-flex items-center gap-1">
-                Resi: {order.awb_no || "—"}
-                {order.awb_no && (
-                  <button
-                    type="button"
-                    onClick={() => void copyAwb(order.awb_no!)}
-                    className="text-slate-400 hover:text-blue-600"
-                    title="Salin nomor resi"
-                  >
-                    <Copy className="h-3 w-3" aria-hidden />
-                  </button>
-                )}
-              </p>
+              {variant !== "pending" && (
+                // Belum Diproses -> tab Reguler: resi doesn't exist yet
+                // either way - it's only created once payment succeeds and
+                // the order is sent to the vendor, which hasn't happened for
+                // anything still sitting in this tab.
+                <p className="inline-flex items-center gap-1">
+                  Resi: {order.awb_no || "—"}
+                  {order.awb_no && (
+                    <button
+                      type="button"
+                      onClick={() => void copyAwb(order.awb_no!)}
+                      className="text-slate-400 hover:text-blue-600"
+                      title="Salin nomor resi"
+                    >
+                      <Copy className="h-3 w-3" aria-hidden />
+                    </button>
+                  )}
+                </p>
+              )}
             </>
           )}
         </div>
