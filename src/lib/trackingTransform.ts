@@ -301,6 +301,54 @@ export function tryTransformVendorResponse(
 }
 
 /**
+ * BE's standardizeTrackingResponse() (BaseExpeditionService.php) always
+ * overrides tracking_data.shipment.total_amount/cod_value with the order's
+ * real figures before this ever reaches the frontend - for COD shipments
+ * specifically, cod_value is item_value + ongkir + 5% fee (what the
+ * RECEIVER actually pays, see CalculationResults.tsx's buildShippingData()),
+ * never the vendor's own reported amount. Several per-vendor "BE wrapper"
+ * transforms above (Pos Indonesia, Lion, ID Express) rebuild `shipment`
+ * entirely from the raw vendor payload nested in tracking_data.data and
+ * silently discard that BE override in the process - reapply it here, once,
+ * straight from the raw response, so every vendor path ends up with the
+ * correct total regardless of which branch above produced it.
+ */
+function applyBhisakirimTrackingTotals(
+  result: StandardizedTrackingResponse,
+  rawResponse: unknown
+): StandardizedTrackingResponse {
+  if (!rawResponse || typeof rawResponse !== "object") return result;
+  const r = rawResponse as Record<string, unknown>;
+
+  // order_info is built the same way for every vendor regardless of what
+  // shape that vendor's own transformVendorResponse() uses (some nest cost
+  // fields under tracking_data.shipment, Lion under cost_details, ID Express
+  // not at all) - it's the one reliable place to read the real COD total.
+  const orderInfo = r.order_info as Record<string, unknown> | undefined;
+  const orderCodValue = orderInfo?.cod_value;
+  if (typeof orderCodValue === "number" && orderCodValue > 0) {
+    result.tracking_data.shipment.cod_value = orderCodValue;
+    result.tracking_data.shipment.total_amount = orderCodValue;
+    return result;
+  }
+
+  // Non-COD fallback: tracking_data.shipment.total_amount, when present, is
+  // already BE's own payment_amount-based fallback (see
+  // standardizeTrackingResponse()) - only relevant for vendors whose
+  // transform actually produces a `shipment` key.
+  const td = r.tracking_data;
+  if (!td || typeof td !== "object") return result;
+  const shipment = (td as Record<string, unknown>).shipment;
+  if (!shipment || typeof shipment !== "object") return result;
+  const s = shipment as Record<string, unknown>;
+  if (typeof s.total_amount === "number" && s.total_amount > 0) {
+    result.tracking_data.shipment.total_amount = s.total_amount;
+  }
+
+  return result;
+}
+
+/**
  * Normalize tracking response - handles both standardized and raw vendor responses
  */
 export function normalizeTrackingResponse(
@@ -309,7 +357,7 @@ export function normalizeTrackingResponse(
 ): StandardizedTrackingResponse | null {
   const transformed = tryTransformVendorResponse(response, awbNo);
   if (transformed) {
-    return transformed;
+    return applyBhisakirimTrackingTotals(transformed, response);
   }
 
   if (response && typeof response === "object") {
@@ -317,7 +365,7 @@ export function normalizeTrackingResponse(
     if (nested) {
       const nestedTransformed = tryTransformVendorResponse(nested, awbNo);
       if (nestedTransformed) {
-        return nestedTransformed;
+        return applyBhisakirimTrackingTotals(nestedTransformed, nested);
       }
       if (isFullyStandardizedTrackingResponse(nested)) {
         return nested;
