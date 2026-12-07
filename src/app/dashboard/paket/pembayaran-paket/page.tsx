@@ -256,41 +256,52 @@ function OrderRow({
           );
         })()}
         <div className="mt-1.5 space-y-0.5 text-xs text-slate-600">
-          {paymentAmount === null ? (
-            // COD never has an upfront payment_amount at all (nothing is
-            // charged in advance - see BE's resolvePaymentPlan()/
-            // calculatePaymentAmount() COD branches) - null here is the
-            // correct, expected state for every COD row, not a data
-            // problem, so the amber "data missing" warning below is
-            // reserved for non-COD rows only. The real total still shows
-            // via the "COD:" line right underneath.
-            isCorporate || isCod ? (
-              <p className="text-slate-400">—</p>
-            ) : (
-              <p className="inline-flex items-center gap-1 font-medium text-amber-600">
-                <AlertTriangle className="h-3.5 w-3.5" aria-hidden />
-                Nominal tidak tersedia
-              </p>
-            )
-          ) : (
+          {isCod && variant === "pending" ? (
+            // Belum Diproses -> tab COD: no payment amount (never charged
+            // upfront) and no resi yet (not processed to the vendor yet
+            // either) - just the one number that actually matters here.
             <p className="text-sm font-bold tabular-nums text-blue-600">
-              {formatRupiah(paymentAmount)}
+              COD: {formatRupiah(codValue)}
             </p>
+          ) : (
+            <>
+              {paymentAmount === null ? (
+                // COD never has an upfront payment_amount at all (nothing is
+                // charged in advance - see BE's resolvePaymentPlan()/
+                // calculatePaymentAmount() COD branches) - null here is the
+                // correct, expected state for every COD row, not a data
+                // problem, so the amber "data missing" warning below is
+                // reserved for non-COD rows only. The real total still shows
+                // via the "COD:" line right underneath.
+                isCorporate || isCod ? (
+                  <p className="text-slate-400">—</p>
+                ) : (
+                  <p className="inline-flex items-center gap-1 font-medium text-amber-600">
+                    <AlertTriangle className="h-3.5 w-3.5" aria-hidden />
+                    Nominal tidak tersedia
+                  </p>
+                )
+              ) : (
+                <p className="text-sm font-bold tabular-nums text-blue-600">
+                  {formatRupiah(paymentAmount)}
+                </p>
+              )}
+              {isCod && <p>COD: {formatRupiah(codValue)}</p>}
+              <p className="inline-flex items-center gap-1">
+                Resi: {order.awb_no || "—"}
+                {order.awb_no && (
+                  <button
+                    type="button"
+                    onClick={() => void copyAwb(order.awb_no!)}
+                    className="text-slate-400 hover:text-blue-600"
+                    title="Salin nomor resi"
+                  >
+                    <Copy className="h-3 w-3" aria-hidden />
+                  </button>
+                )}
+              </p>
+            </>
           )}
-          {isCod && <p>COD: {formatRupiah(codValue)}</p>}
-          <p className="inline-flex items-center gap-1">
-            Resi: {order.awb_no || "—"}
-            {order.awb_no && (
-              <button
-                type="button"
-                onClick={() => void copyAwb(order.awb_no!)}
-                className="text-slate-400 hover:text-blue-600"
-                title="Salin nomor resi"
-              >
-                <Copy className="h-3 w-3" aria-hidden />
-              </button>
-            )}
-          </p>
         </div>
       </TableCell>
 
