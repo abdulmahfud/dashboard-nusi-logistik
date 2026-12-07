@@ -252,7 +252,14 @@ function OrderRow({
         })()}
         <div className="mt-1.5 space-y-0.5 text-xs text-slate-600">
           {paymentAmount === null ? (
-            isCorporate ? (
+            // COD never has an upfront payment_amount at all (nothing is
+            // charged in advance - see BE's resolvePaymentPlan()/
+            // calculatePaymentAmount() COD branches) - null here is the
+            // correct, expected state for every COD row, not a data
+            // problem, so the amber "data missing" warning below is
+            // reserved for non-COD rows only. The real total still shows
+            // via the "COD:" line right underneath.
+            isCorporate || isCod ? (
               <p className="text-slate-400">—</p>
             ) : (
               <p className="inline-flex items-center gap-1 font-medium text-amber-600">
