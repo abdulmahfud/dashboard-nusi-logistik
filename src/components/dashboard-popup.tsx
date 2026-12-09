@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Pagination } from "swiper/modules";
+import { Pagination } from "swiper/modules";
 import "swiper/css";
-import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useAuth } from "@/context/AuthContext";
@@ -62,7 +61,7 @@ export function DashboardPopup() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
         className="w-[92vw] max-w-lg overflow-hidden rounded-xl border-0 p-0 sm:max-w-xl"
-        closeClassName="rounded-full bg-white p-1 text-black opacity-100 hover:bg-white"
+        closeClassName="z-20 rounded-full bg-[#3C31FB] p-1 text-white opacity-100 hover:bg-[#3C31FB]/90"
       >
         {items.length === 1 ? (
           <button
@@ -79,8 +78,7 @@ export function DashboardPopup() {
           </button>
         ) : (
           <Swiper
-            modules={[Navigation, Pagination]}
-            navigation
+            modules={[Pagination]}
             pagination={{ clickable: true }}
             className="dashboard-popup-swiper aspect-[7/5] w-full"
           >
