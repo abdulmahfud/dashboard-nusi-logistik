@@ -54,7 +54,7 @@ export function BannerSlider() {
       <button
         type="button"
         onClick={() => handleClick(items[0])}
-        className={`aspect-[8/1] w-full overflow-hidden rounded-xl ${items[0].link_url ? "cursor-pointer" : "cursor-default"}`}
+        className={`aspect-[8/1] w-full min-w-0 overflow-hidden rounded-xl ${items[0].link_url ? "cursor-pointer" : "cursor-default"}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -70,7 +70,7 @@ export function BannerSlider() {
     <Swiper
       modules={[Pagination]}
       pagination={{ clickable: true }}
-      className="banner-slider-swiper aspect-[8/1] w-full rounded-xl"
+      className="banner-slider-swiper aspect-[8/1] w-full min-w-0 overflow-hidden rounded-xl"
     >
       {items.map((item) => (
         <SwiperSlide key={item.id} className="h-full">
