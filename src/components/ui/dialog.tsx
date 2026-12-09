@@ -34,10 +34,12 @@ const DialogContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
     /** ClassName tambahan untuk tombol close (X) - dipakai saat konten dialog butuh kontras berbeda, mis. menimpa gambar. */
     closeClassName?: string
+    /** ClassName tambahan untuk overlay (backdrop) - dipakai saat dialog butuh backdrop lebih samar dari default bg-black/80, mis. dashboard-popup. */
+    overlayClassName?: string
   }
->(({ className, children, closeClassName, ...props }, ref) => (
+>(({ className, children, closeClassName, overlayClassName, ...props }, ref) => (
   <DialogPortal>
-    <DialogOverlay />
+    <DialogOverlay className={overlayClassName} />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(

@@ -62,6 +62,7 @@ export function DashboardPopup() {
       <DialogContent
         className="w-[92vw] max-w-lg overflow-hidden rounded-xl border-0 p-0 sm:max-w-xl"
         closeClassName="z-20 rounded-full bg-[#3C31FB] p-1 text-white opacity-100 hover:bg-[#3C31FB]/90"
+        overlayClassName="bg-black/40"
       >
         {items.length === 1 ? (
           <button
