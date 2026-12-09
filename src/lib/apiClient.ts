@@ -154,6 +154,12 @@ import type {
   DashboardPopupMutateResponse,
 } from "@/types/dashboardPopup";
 import type {
+  BannerItem,
+  BannerListResponse,
+  BannerMutateResponse,
+  BannerPlacement,
+} from "@/types/banner";
+import type {
   ProductListResponse,
   ProductDetailResponse,
   CreateProductPayload,
@@ -2810,6 +2816,56 @@ export const deleteDashboardPopup = async (
   id: number
 ): Promise<{ success: boolean; message?: string }> => {
   const res = await apiClient.delete(`/admin/dashboard-popups/${id}`);
+  return res.data;
+};
+
+// ── Banner slider — docs/be-fe/banner-slider.md ──────────────────────────────
+
+/** GET /admin/banners — admin, semua item (aktif & nonaktif, kedua placement). Permission: banners.index */
+export const getBanners = async (): Promise<BannerListResponse> => {
+  const res = await apiClient.get<BannerListResponse>("/admin/banners");
+  return res.data;
+};
+
+/** GET /admin/banners/active?placement=... — semua role login, tanpa permission khusus. */
+export const getActiveBanners = async (
+  placement: BannerPlacement
+): Promise<BannerItem[]> => {
+  const res = await apiClient.get<BannerListResponse>("/admin/banners/active", {
+    params: { placement },
+  });
+  return res.data.data ?? [];
+};
+
+/** POST /admin/banners (multipart) — permission: banners.store */
+export const createBanner = async (
+  formData: FormData
+): Promise<BannerMutateResponse> => {
+  const res = await apiClient.post<BannerMutateResponse>(
+    "/admin/banners",
+    formData
+  );
+  return res.data;
+};
+
+/** POST /admin/banners/{id} + _method=PUT (multipart) — permission: banners.update */
+export const updateBanner = async (
+  id: number,
+  formData: FormData
+): Promise<BannerMutateResponse> => {
+  formData.append("_method", "PUT");
+  const res = await apiClient.post<BannerMutateResponse>(
+    `/admin/banners/${id}`,
+    formData
+  );
+  return res.data;
+};
+
+/** DELETE /admin/banners/{id} — permission: banners.destroy */
+export const deleteBanner = async (
+  id: number
+): Promise<{ success: boolean; message?: string }> => {
+  const res = await apiClient.delete(`/admin/banners/${id}`);
   return res.data;
 };
 

@@ -11,6 +11,7 @@ import { SectionCardsTrouble } from "@/components/section-cards-trouble";
 import { SectionCardsShipmentSummary } from "@/components/section-cards-shipment-summary";
 import { UpdateBhisaKirimButton } from "@/components/update-bhisakirim-button";
 import { CodVerificationAlert } from "@/components/cod-verification-alert";
+import { BannerSlider } from "@/components/banner-slider";
 import { DateRangeField } from "@/components/redesign/date-range-field";
 import TopNav from "@/components/top-nav";
 import { useAuth } from "@/context/AuthContext";
@@ -89,6 +90,8 @@ function DashboardContent() {
               </div>
 
               <CodVerificationAlert user={user} />
+
+              <BannerSlider />
 
               <SectionCardsBalance />
               <SectionCardsCredit user={user} />

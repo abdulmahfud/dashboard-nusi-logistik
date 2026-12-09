@@ -35,6 +35,7 @@ import {
   Building2,
   Users,
   ImageIcon,
+  GalleryHorizontal,
 } from "lucide-react";
 
 /**
@@ -318,6 +319,12 @@ export const sidebarData = {
       url: "/dashboard/dashboard-popup",
       icon: ImageIcon,
       permission: "dashboard-popups.index",
+    },
+    {
+      title: "Banner Slider",
+      url: "/dashboard/banner-slider",
+      icon: GalleryHorizontal,
+      permission: "banners.index",
     },
     {
       title: "Grup Ekspedisi",
