@@ -17,6 +17,10 @@ import type { DashboardPopupItem } from "@/types/dashboardPopup";
  * tiap pindah halaman di dalam dashboard karena layout-nya persist). Dikelola
  * admin lewat /dashboard/dashboard-popup. 1 item aktif = gambar tunggal,
  * 2+ item aktif = slider (Swiper, sudah dipakai di auth-hero-carousel.tsx).
+ *
+ * Frame gambar dikunci rasio 7:5 (`aspect-[7/5]` + `object-cover`) supaya
+ * slide konsisten dan Swiper punya tinggi pasti (tanpa ini kontainernya bisa
+ * collapse ke 0px) - sama di AD (lihat dashboard_popup_dialog.dart).
  */
 export function DashboardPopup() {
   const { user, loading: authLoading } = useAuth();
@@ -64,13 +68,13 @@ export function DashboardPopup() {
           <button
             type="button"
             onClick={() => handleImageClick(items[0])}
-            className={items[0].link_url ? "cursor-pointer" : "cursor-default"}
+            className={`aspect-[7/5] w-full overflow-hidden ${items[0].link_url ? "cursor-pointer" : "cursor-default"}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={items[0].image_url ?? ""}
               alt=""
-              className="max-h-[80vh] w-full object-contain"
+              className="h-full w-full object-cover"
             />
           </button>
         ) : (
@@ -78,20 +82,20 @@ export function DashboardPopup() {
             modules={[Navigation, Pagination]}
             navigation
             pagination={{ clickable: true }}
-            className="dashboard-popup-swiper"
+            className="dashboard-popup-swiper aspect-[7/5] w-full"
           >
             {items.map((item) => (
-              <SwiperSlide key={item.id}>
+              <SwiperSlide key={item.id} className="h-full">
                 <button
                   type="button"
                   onClick={() => handleImageClick(item)}
-                  className={`w-full ${item.link_url ? "cursor-pointer" : "cursor-default"}`}
+                  className={`h-full w-full ${item.link_url ? "cursor-pointer" : "cursor-default"}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.image_url ?? ""}
                     alt=""
-                    className="max-h-[80vh] w-full object-contain"
+                    className="h-full w-full object-cover"
                   />
                 </button>
               </SwiperSlide>

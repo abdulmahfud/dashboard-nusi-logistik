@@ -434,7 +434,7 @@ export default function DashboardPopupSettingsPage() {
                   <img
                     src={imagePreview}
                     alt=""
-                    className="h-32 w-full rounded-lg border border-slate-200 object-contain bg-slate-50"
+                    className="aspect-[7/5] w-full rounded-lg border border-slate-200 object-cover bg-slate-50"
                   />
                 )}
                 <input
@@ -445,7 +445,7 @@ export default function DashboardPopupSettingsPage() {
                   className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-blue-700 hover:file:bg-blue-100"
                 />
                 <p className="text-xs text-slate-400">
-                  JPG/PNG, maksimal 3MB.
+                  JPG/PNG, maksimal 3MB. Rasio gambar yang disarankan 7:5 (mis. 700x500px) - popup menampilkannya dengan crop mengikuti rasio ini.
                   {dialog?.kind === "edit" && " Kosongkan jika tidak ingin mengganti gambar."}
                 </p>
               </div>
