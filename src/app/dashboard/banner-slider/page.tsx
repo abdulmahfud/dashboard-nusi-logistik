@@ -68,7 +68,7 @@ const headCls = "h-11 text-xs font-semibold text-slate-500";
 
 /** Rasio frame per placement - dashboard dipakai di Beranda DA (12:5), android di atas card Ringkasan Pengiriman AD (2:1). */
 const RATIO_BY_PLACEMENT: Record<BannerPlacement, { aspect: string; label: string }> = {
-  dashboard: { aspect: "aspect-[12/5]", label: "12:5 (mis. 1200x500px)" },
+  dashboard: { aspect: "aspect-[8/1]", label: "8:1 (mis. 1200x150px)" },
   android: { aspect: "aspect-[2/1]", label: "2:1 (mis. 800x400px)" },
 };
 

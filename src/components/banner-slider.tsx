@@ -15,9 +15,9 @@ import type { BannerItem } from "@/types/banner";
  * = gambar tunggal, 2+ item aktif = slider (Swiper), sama polanya dengan
  * dashboard-popup.tsx.
  *
- * Frame dikunci rasio 12:5 (`aspect-[12/5]` + `object-cover`) sesuai desain -
- * beda dari rasio 7:5 milik DashboardPopup dan rasio 2:1 milik AD (lihat
- * banner_slider.dart).
+ * Frame dikunci rasio 8:1 - 1200x150px (`aspect-[8/1]` + `object-cover`)
+ * sesuai desain - beda dari rasio 7:5 milik DashboardPopup dan rasio 2:1
+ * milik AD (lihat banner_slider.dart).
  */
 export function BannerSlider() {
   const [items, setItems] = useState<BannerItem[]>([]);
@@ -54,7 +54,7 @@ export function BannerSlider() {
       <button
         type="button"
         onClick={() => handleClick(items[0])}
-        className={`aspect-[12/5] w-full overflow-hidden rounded-xl ${items[0].link_url ? "cursor-pointer" : "cursor-default"}`}
+        className={`aspect-[8/1] w-full overflow-hidden rounded-xl ${items[0].link_url ? "cursor-pointer" : "cursor-default"}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -70,7 +70,7 @@ export function BannerSlider() {
     <Swiper
       modules={[Pagination]}
       pagination={{ clickable: true }}
-      className="banner-slider-swiper aspect-[12/5] w-full rounded-xl"
+      className="banner-slider-swiper aspect-[8/1] w-full rounded-xl"
     >
       {items.map((item) => (
         <SwiperSlide key={item.id} className="h-full">
