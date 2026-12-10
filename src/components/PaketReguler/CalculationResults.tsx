@@ -1256,13 +1256,19 @@ export default function CalculationResults({
     // muka ke pengirim (lihat calculateTotal() di atas: Total Pembayaran
     // COD = Rp 0), jadi harus ikut ditagih ke penerima lewat COD.
     //
-    // POS Indonesia pakai rumus beda (per keputusan 2026-12-10): POS
-    // menghitung ulang sendiri tagihan CCOD di sistem mereka dari
-    // (nilai_barang + ongkir + asuransi) + fee COD 2% (vs margin flat 5%
-    // kita) - rumus generik di atas jadi sering understate tagihan asli POS.
-    // Sambil menunggu integrasi penuh ke rumus POS, (item_value + ongkir) x
-    // 1.05 dipakai khusus vendor ini sebagai markup yang lebih dekat ke
-    // tagihan real, bukan cuma 5% dari nilai barang saja.
+    // POS Indonesia pakai rumus beda (per keputusan 2026-12-10, lihat
+    // docs/posindonesia/cod-formula-decision.md di BE repo). POS menghitung
+    // ulang sendiri tagihan CCOD mereka saat entri kiriman:
+    //   Dasar CCOD = nilai_barang + ongkir (shippingCost, sudah termasuk
+    //                asuransi kalau dipilih - final_cost dari cek ongkir
+    //                sudah bundle keduanya)
+    //   Fee COD POS = 2% x Dasar CCOD, minimal Rp 3.000
+    //   "Harga final" (estimasi tagihan asli POS ke kami) = Dasar + Fee
+    // Reverse-engineered dari AWB REF261205131920585 (item_value 10.000,
+    // shippingCost 8.000 -> Dasar 18.000, fee 2% baru 360 jadi kena minimum
+    // 3.000, harga final 21.000 - PERSIS sama dengan tagihan asli POS di
+    // akun kami). Nilai COD yang ditagihkan ke penerima (dan muncul di
+    // tracking/resi/laporan pengiriman) = harga final itu + markup 5% kita.
     let codValue = 0;
     if (formData.formData.paymentMethod === "cod") {
       const itemValue = getItemValue();
@@ -1273,7 +1279,10 @@ export default function CalculationResults({
       const isPosIndonesiaCod = optionIdForCod.startsWith("posindonesia");
 
       if (isPosIndonesiaCod) {
-        codValue = Math.round((itemValue + shippingCost) * 1.05);
+        const posDasarCcod = itemValue + shippingCost;
+        const posCodFee = Math.max(Math.round(posDasarCcod * 0.02), 3000);
+        const posFinalHarga = posDasarCcod + posCodFee;
+        codValue = Math.round(posFinalHarga * 1.05);
       } else {
         const insuranceCost = getInsuranceCost();
         const codFee = getCODFee();
