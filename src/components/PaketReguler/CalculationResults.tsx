@@ -1255,15 +1255,30 @@ export default function CalculationResults({
     // dipilih) - untuk pesanan COD, ongkir/fee/asuransi TIDAK ditagih di
     // muka ke pengirim (lihat calculateTotal() di atas: Total Pembayaran
     // COD = Rp 0), jadi harus ikut ditagih ke penerima lewat COD.
+    //
+    // POS Indonesia pakai rumus beda (per keputusan 2026-12-10): POS
+    // menghitung ulang sendiri tagihan CCOD di sistem mereka dari
+    // (nilai_barang + ongkir + asuransi) + fee COD 2% (vs margin flat 5%
+    // kita) - rumus generik di atas jadi sering understate tagihan asli POS.
+    // Sambil menunggu integrasi penuh ke rumus POS, (item_value + ongkir) x
+    // 1.05 dipakai khusus vendor ini sebagai markup yang lebih dekat ke
+    // tagihan real, bukan cuma 5% dari nilai barang saja.
     let codValue = 0;
     if (formData.formData.paymentMethod === "cod") {
       const itemValue = getItemValue();
       const shippingCost = parseInt(
         selectedShippingOption.price.replace(/[^\d]/g, "")
       );
-      const insuranceCost = getInsuranceCost();
-      const codFee = getCODFee();
-      codValue = itemValue + shippingCost + insuranceCost + codFee;
+      const optionIdForCod = selectedOption || selectedShippingOption?.id || "";
+      const isPosIndonesiaCod = optionIdForCod.startsWith("posindonesia");
+
+      if (isPosIndonesiaCod) {
+        codValue = Math.round((itemValue + shippingCost) * 1.05);
+      } else {
+        const insuranceCost = getInsuranceCost();
+        const codFee = getCODFee();
+        codValue = itemValue + shippingCost + insuranceCost + codFee;
+      }
     }
 
     // Calculate insurance value for API
