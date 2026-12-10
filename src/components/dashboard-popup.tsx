@@ -14,8 +14,10 @@ import type { DashboardPopupItem } from "@/types/dashboardPopup";
  * Popup/banner yang tampil ke semua user (termasuk admin) setiap kali
  * dashboard dibuka (tiap mount layout - login baru/refresh browser, bukan
  * tiap pindah halaman di dalam dashboard karena layout-nya persist). Dikelola
- * admin lewat /dashboard/dashboard-popup. 1 item aktif = gambar tunggal,
- * 2+ item aktif = slider (Swiper, sudah dipakai di auth-hero-carousel.tsx).
+ * admin lewat /dashboard/dashboard-popup (placement "dashboard" - AD pakai
+ * placement "android", lihat dashboard_popup_dialog.dart). 1 item aktif =
+ * gambar tunggal, 2+ item aktif = slider (Swiper, sudah dipakai di
+ * auth-hero-carousel.tsx).
  *
  * Frame gambar dikunci rasio 7:5 (`aspect-[7/5]` + `object-cover`) supaya
  * slide konsisten dan Swiper punya tinggi pasti (tanpa ini kontainernya bisa
@@ -31,7 +33,7 @@ export function DashboardPopup() {
     if (authLoading || !user || fetched) return;
 
     let cancelled = false;
-    getActiveDashboardPopups()
+    getActiveDashboardPopups("dashboard")
       .then((data) => {
         if (cancelled) return;
         setItems(data);

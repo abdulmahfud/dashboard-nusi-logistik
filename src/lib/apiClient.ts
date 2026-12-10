@@ -152,6 +152,7 @@ import type {
   DashboardPopupItem,
   DashboardPopupListResponse,
   DashboardPopupMutateResponse,
+  DashboardPopupPlacement,
 } from "@/types/dashboardPopup";
 import type {
   BannerItem,
@@ -2777,12 +2778,13 @@ export const getDashboardPopups =
     return res.data;
   };
 
-/** GET /admin/dashboard-popups/active — semua role login, tanpa permission khusus. */
-export const getActiveDashboardPopups = async (): Promise<
-  DashboardPopupItem[]
-> => {
+/** GET /admin/dashboard-popups/active?placement=... — semua role login, tanpa permission khusus. */
+export const getActiveDashboardPopups = async (
+  placement: DashboardPopupPlacement
+): Promise<DashboardPopupItem[]> => {
   const res = await apiClient.get<DashboardPopupListResponse>(
-    "/admin/dashboard-popups/active"
+    "/admin/dashboard-popups/active",
+    { params: { placement } }
   );
   return res.data.data ?? [];
 };

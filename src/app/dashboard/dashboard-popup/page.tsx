@@ -15,6 +15,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -47,7 +54,10 @@ import {
   getDashboardPopups,
   updateDashboardPopup,
 } from "@/lib/apiClient";
-import type { DashboardPopupItem } from "@/types/dashboardPopup";
+import type {
+  DashboardPopupItem,
+  DashboardPopupPlacement,
+} from "@/types/dashboardPopup";
 import {
   AlertCircle,
   ImageIcon,
@@ -58,6 +68,11 @@ import {
 } from "lucide-react";
 
 const headCls = "h-11 text-xs font-semibold text-slate-500";
+
+const PLACEMENT_LABEL: Record<DashboardPopupPlacement, string> = {
+  dashboard: "Dashboard",
+  android: "Android",
+};
 
 type DialogMode = { kind: "create" } | { kind: "edit"; item: DashboardPopupItem };
 
@@ -73,6 +88,8 @@ export default function DashboardPopupSettingsPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [dialog, setDialog] = useState<DialogMode | null>(null);
+  const [placement, setPlacement] =
+    useState<DashboardPopupPlacement>("dashboard");
   const [linkUrl, setLinkUrl] = useState("");
   const [sortOrder, setSortOrder] = useState("0");
   const [isActive, setIsActive] = useState(true);
@@ -112,6 +129,7 @@ export default function DashboardPopupSettingsPage() {
 
   const openCreate = () => {
     setDialog({ kind: "create" });
+    setPlacement("dashboard");
     setLinkUrl("");
     setSortOrder(String(items.length));
     setIsActive(true);
@@ -121,6 +139,7 @@ export default function DashboardPopupSettingsPage() {
 
   const openEdit = (item: DashboardPopupItem) => {
     setDialog({ kind: "edit", item });
+    setPlacement(item.placement);
     setLinkUrl(item.link_url ?? "");
     setSortOrder(String(item.sort_order));
     setIsActive(item.is_active ?? true);
@@ -162,6 +181,7 @@ export default function DashboardPopupSettingsPage() {
     fd.append("link_url", linkUrl.trim());
     fd.append("sort_order", sortOrder || "0");
     fd.append("is_active", isActive ? "1" : "0");
+    fd.append("placement", placement);
 
     setSaving(true);
     try {
@@ -274,7 +294,7 @@ export default function DashboardPopupSettingsPage() {
             ]}
             icon={ImageIcon}
             title="Popup Dashboard"
-            description="Gambar yang tampil sebagai popup setiap kali user membuka dashboard. 1 item aktif = popup tunggal, 2+ item aktif = slider otomatis."
+            description="Gambar yang tampil sebagai popup setiap kali user membuka dashboard atau aplikasi Android (rasio sama di kedua platform). 1 item aktif per penempatan = popup tunggal, 2+ item aktif = slider otomatis."
           />
 
           <SectionCard
@@ -319,6 +339,7 @@ export default function DashboardPopupSettingsPage() {
                   <TableHeader className="bg-slate-50/60">
                     <TableRow className="border-slate-100 hover:bg-transparent">
                       <TableHead className={headCls}>Gambar</TableHead>
+                      <TableHead className={headCls}>Penempatan</TableHead>
                       <TableHead className={headCls}>Link</TableHead>
                       <TableHead className={`${headCls} w-20`}>
                         Urutan
@@ -350,6 +371,17 @@ export default function DashboardPopupSettingsPage() {
                               <ImageIcon className="h-5 w-5" aria-hidden />
                             </div>
                           )}
+                        </TableCell>
+                        <TableCell className="py-3">
+                          <span
+                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+                              item.placement === "dashboard"
+                                ? "bg-blue-50 text-blue-700"
+                                : "bg-emerald-50 text-emerald-700"
+                            }`}
+                          >
+                            {PLACEMENT_LABEL[item.placement]}
+                          </span>
                         </TableCell>
                         <TableCell className="max-w-[240px] truncate py-3 text-sm text-slate-600">
                           {item.link_url || "-"}
@@ -422,6 +454,27 @@ export default function DashboardPopupSettingsPage() {
             </DialogHeader>
 
             <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="popup-placement">Penempatan</Label>
+                <Select
+                  value={placement}
+                  onValueChange={(v) =>
+                    setPlacement(v as DashboardPopupPlacement)
+                  }
+                >
+                  <SelectTrigger
+                    id="popup-placement"
+                    className="h-10 rounded-lg border-slate-200 bg-white"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="dashboard">Dashboard</SelectItem>
+                    <SelectItem value="android">Android</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="space-y-2">
                 <Label>
                   Gambar{" "}
