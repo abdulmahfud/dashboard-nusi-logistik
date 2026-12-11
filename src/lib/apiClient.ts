@@ -923,10 +923,20 @@ export const getOrdersPage = async (params: {
    * Paket supaya order cargo non-COD tidak ikut hilang dari kedua tab.
    */
   cod?: boolean;
+  /**
+   * Filter `service_code === 'COD_ONGKIR'` secara eksplisit, independen dari
+   * `cod` di atas — dipakai sub-tab "COD Ongkir" di Pembayaran Paket supaya
+   * terpisah dari sub-tab "COD" biasa (yang keduanya sama-sama cod_value>0).
+   */
+  cod_ongkir?: boolean;
 }): Promise<OrderListResponse> => {
-  const { cod, ...rest } = params;
+  const { cod, cod_ongkir, ...rest } = params;
   const res = await apiClient.get("/admin/list-orders", {
-    params: { ...rest, ...(cod !== undefined ? { cod: cod ? "1" : "0" } : {}) },
+    params: {
+      ...rest,
+      ...(cod !== undefined ? { cod: cod ? "1" : "0" } : {}),
+      ...(cod_ongkir !== undefined ? { cod_ongkir: cod_ongkir ? "1" : "0" } : {}),
+    },
   });
   return res.data;
 };

@@ -87,7 +87,7 @@ import { getDetail } from "@/components/PembayaranPaket/orderDetail";
 type AppliedRange = { start?: string; end?: string };
 
 type PageTab = "belum_diproses" | "sudah_dibayar";
-type PendingSubTab = "reguler" | "cod";
+type PendingSubTab = "reguler" | "cod" | "cod_ongkir";
 type SortDir = "asc" | "desc";
 
 function getErrorMessage(err: unknown, fallback: string): string {
@@ -165,7 +165,13 @@ function OrderRow({
   // assuming lowercase, which never matched and made every COD row here
   // fall through to the non-COD branches (the "COD: Rp X" line below never
   // rendered either).
-  const isCod = order.service_type_code?.toUpperCase() === "COD";
+  // COD Ongkir is a COD variant (cod_value > 0, payment_amount selalu null,
+  // sama persis seperti COD biasa) - treat it the same wherever "is this a
+  // no-upfront-payment order" matters, but show a distinct label below.
+  const serviceTypeCode = order.service_type_code?.toUpperCase();
+  const isCodOngkir = serviceTypeCode === "COD_ONGKIR";
+  const isCod = serviceTypeCode === "COD" || isCodOngkir;
+  const codLabel = isCodOngkir ? "COD Ongkir" : "COD";
   const detail = getDetail(order);
   const itemValue = Number(order.item_value) || 0;
   const codValue = Number(order.cod_value) || 0;
@@ -261,7 +267,7 @@ function OrderRow({
             // upfront) and no resi yet (not processed to the vendor yet
             // either) - just the one number that actually matters here.
             <p className="text-sm font-bold tabular-nums text-blue-600">
-              COD: {formatRupiah(codValue)}
+              {codLabel}: {formatRupiah(codValue)}
             </p>
           ) : (
             <>
@@ -286,7 +292,7 @@ function OrderRow({
                   {formatRupiah(paymentAmount)}
                 </p>
               )}
-              {isCod && <p>COD: {formatRupiah(codValue)}</p>}
+              {isCod && <p>{codLabel}: {formatRupiah(codValue)}</p>}
               {variant !== "pending" && (
                 // Belum Diproses -> tab Reguler: resi doesn't exist yet
                 // either way - it's only created once payment succeeds and
@@ -441,11 +447,18 @@ export default function PembayaranPaketPage() {
       appliedVendor !== "all"
   );
 
-  // Order COD (personal maupun corporate) selalu berstatus belum_proses
-  // (lihat resolvePaymentPlan() di BE - COD selalu menang atas isPostpaid()),
-  // jadi tab COD query-nya beda dari tab Reguler khusus untuk personal.
-  const effectivePendingStatus: OrderStatusFilter =
-    pendingSubTab === "cod" ? "belum_proses" : pendingStatus;
+  // COD Ongkir adalah varian COD (cod_value selalu > 0 juga) - sama-sama
+  // perlu diperlakukan seperti sub-tab COD di semua tempat yang membedakan
+  // "butuh pembayaran" vs "tidak".
+  const isCodSubTab = pendingSubTab === "cod" || pendingSubTab === "cod_ongkir";
+
+  // Order COD/COD Ongkir (personal maupun corporate) selalu berstatus
+  // belum_proses (lihat resolvePaymentPlan() di BE - COD selalu menang atas
+  // isPostpaid()), jadi query tab COD/COD Ongkir beda dari tab Reguler
+  // khusus untuk personal.
+  const effectivePendingStatus: OrderStatusFilter = isCodSubTab
+    ? "belum_proses"
+    : pendingStatus;
 
   const fetchPendingOrders = useCallback(async () => {
     try {
@@ -453,7 +466,8 @@ export default function PembayaranPaketPage() {
       // Filter status/cod dilakukan BE; tanggal hanya dikirim jika dipilih eksplisit.
       const response = await getOrdersPage({
         status: effectivePendingStatus,
-        cod: pendingSubTab === "cod",
+        cod: isCodSubTab,
+        cod_ongkir: pendingSubTab === "cod_ongkir",
         start_date: appliedRange.start,
         end_date: appliedRange.end,
         search: appliedSearch || undefined,
@@ -483,6 +497,7 @@ export default function PembayaranPaketPage() {
   }, [
     effectivePendingStatus,
     pendingSubTab,
+    isCodSubTab,
     appliedRange,
     appliedSearch,
     appliedVendor,
@@ -607,9 +622,16 @@ export default function PembayaranPaketPage() {
     setPaidPage(1);
   };
 
-  /** Personal: perlu payment_amount untuk ditagih. Corporate: selalu boleh dipilih (dicek limitnya saat commit). */
+  /**
+   * Personal non-COD: perlu payment_amount untuk ditagih (payment_amount
+   * selalu null untuk order COD - bukan data yang hilang, lihat komentar di
+   * OrderRow). Corporate & sub-tab COD: selalu boleh dipilih - tidak pernah
+   * ada tagihan di muka sama sekali, jadi payment_amount bukan syarat.
+   * Tanpa cabang COD ini, checkbox order COD/COD Ongkir akun personal selalu
+   * disabled sehingga "Proses COD" tidak pernah bisa diklik.
+   */
   const isPayable = (order: Order) =>
-    isCorporate || order.payment_amount !== null;
+    isCorporate || isCodSubTab || order.payment_amount !== null;
   const payableOnPage = pendingOrders.filter(isPayable);
 
   const handleSelectOrder = (order: Order, checked: boolean) => {
@@ -1032,9 +1054,11 @@ export default function PembayaranPaketPage() {
                   <p className="text-sm text-slate-500">
                     {pendingSubTab === "cod"
                       ? "Order COD yang belum terkirim ke ekspedisi — tidak ada pembayaran, langsung diproses ke vendor."
-                      : isCorporate
-                        ? "Order yang belum dikirim ke ekspedisi — pilih beberapa lalu proses sekaligus."
-                        : "Order yang belum dibayar — pilih beberapa lalu bayar sekaligus."}
+                      : pendingSubTab === "cod_ongkir"
+                        ? "Order COD Ongkir yang belum terkirim ke ekspedisi — penerima hanya bayar ongkir + fee, tidak ada pembayaran di muka."
+                        : isCorporate
+                          ? "Order yang belum dikirim ke ekspedisi — pilih beberapa lalu proses sekaligus."
+                          : "Order yang belum dibayar — pilih beberapa lalu bayar sekaligus."}
                   </p>
                   {payableOnPage.length > 0 && (
                     <div className="flex items-center gap-2">
@@ -1062,7 +1086,7 @@ export default function PembayaranPaketPage() {
                   onValueChange={(v) => setPendingSubTab(v as PendingSubTab)}
                   className="mb-4"
                 >
-                  <TabsList className="grid h-11 w-full grid-cols-2 gap-2 bg-slate-100 p-1">
+                  <TabsList className="grid h-11 w-full grid-cols-3 gap-2 bg-slate-100 p-1">
                     <TabsTrigger
                       value="reguler"
                       className="gap-1.5 rounded-lg text-sm data-[state=active]:bg-white data-[state=active]:shadow-sm"
@@ -1076,6 +1100,13 @@ export default function PembayaranPaketPage() {
                     >
                       <Banknote className="h-4 w-4" aria-hidden />
                       COD
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="cod_ongkir"
+                      className="gap-1.5 rounded-lg text-sm data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                    >
+                      <Banknote className="h-4 w-4" aria-hidden />
+                      COD Ongkir
                     </TabsTrigger>
                   </TabsList>
                 </Tabs>
@@ -1103,18 +1134,22 @@ export default function PembayaranPaketPage() {
                         ? "Tidak ada order yang cocok dengan filter"
                         : pendingSubTab === "cod"
                           ? "Tidak ada order COD yang menunggu diproses"
-                          : isCorporate
-                            ? "Tidak ada order yang menunggu diproses"
-                            : "Tidak ada order yang menunggu pembayaran"}
+                          : pendingSubTab === "cod_ongkir"
+                            ? "Tidak ada order COD Ongkir yang menunggu diproses"
+                            : isCorporate
+                              ? "Tidak ada order yang menunggu diproses"
+                              : "Tidak ada order yang menunggu pembayaran"}
                     </p>
                     <p className="mt-1 text-sm text-slate-500">
                       {hasFilter
                         ? "Coba ubah atau reset filter."
                         : pendingSubTab === "cod"
                           ? "Order COD yang sedang menunggu diproses ke ekspedisi akan muncul di sini."
-                          : isCorporate
-                            ? "Order non-COD yang baru dibuat akan muncul di sini."
-                            : "Order yang menunggu pembayaran akan muncul di sini."}
+                          : pendingSubTab === "cod_ongkir"
+                            ? "Order COD Ongkir yang sedang menunggu diproses ke ekspedisi akan muncul di sini."
+                            : isCorporate
+                              ? "Order non-COD yang baru dibuat akan muncul di sini."
+                              : "Order yang menunggu pembayaran akan muncul di sini."}
                     </p>
                     {hasFilter ? (
                       <Button
@@ -1199,7 +1234,7 @@ export default function PembayaranPaketPage() {
               {/* Payment / Process Action */}
               {selectedOrders.length > 0 && (
                 <div className="sticky bottom-4 z-20 flex flex-col gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-lg shadow-blue-900/5 md:px-6">
-                  {!isCorporate && pendingSubTab !== "cod" && (
+                  {!isCorporate && !isCodSubTab && (
                     <div className="flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:gap-3">
                       <span className="shrink-0 text-sm font-medium text-slate-700">
                         Metode Pembayaran:
@@ -1248,10 +1283,11 @@ export default function PembayaranPaketPage() {
                     </div>
                   )}
 
-                  {pendingSubTab === "cod" && (
+                  {isCodSubTab && (
                     <p className="border-b border-slate-100 pb-4 text-xs text-slate-500">
-                      Tidak ada pembayaran di muka untuk COD — ongkir &amp;
-                      nilai barang ditagih tunai ke penerima saat pengiriman.
+                      {pendingSubTab === "cod_ongkir"
+                        ? "Tidak ada pembayaran di muka untuk COD Ongkir — penerima hanya membayar ongkir + fee saat pengiriman, nilai barang tidak ditagihkan."
+                        : "Tidak ada pembayaran di muka untuk COD — ongkir & nilai barang ditagih tunai ke penerima saat pengiriman."}
                     </p>
                   )}
 
@@ -1260,13 +1296,15 @@ export default function PembayaranPaketPage() {
                       <h3 className="text-lg font-semibold text-slate-900">
                         {pendingSubTab === "cod"
                           ? "Konfirmasi Proses COD"
-                          : isCorporate
-                            ? "Konfirmasi Proses ke Ekspedisi"
-                            : "Konfirmasi Pembayaran"}
+                          : pendingSubTab === "cod_ongkir"
+                            ? "Konfirmasi Proses COD Ongkir"
+                            : isCorporate
+                              ? "Konfirmasi Proses ke Ekspedisi"
+                              : "Konfirmasi Pembayaran"}
                       </h3>
                       <p className="text-sm text-slate-600">
                         {selectedOrders.length} order dipilih
-                        {pendingSubTab === "cod" ? (
+                        {isCodSubTab ? (
                           <>
                             {" "}
                             - Total COD ke penerima:{" "}
@@ -1287,7 +1325,7 @@ export default function PembayaranPaketPage() {
                     </div>
                     <Button
                       onClick={() =>
-                        void (pendingSubTab === "cod" || isCorporate
+                        void (isCodSubTab || isCorporate
                           ? handleBulkProcess()
                           : handleBulkPayment())
                       }
@@ -1297,7 +1335,7 @@ export default function PembayaranPaketPage() {
                       {actionLoading ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          {pendingSubTab === "cod" || isCorporate
+                          {isCodSubTab || isCorporate
                             ? "Memproses..."
                             : "Memproses Pembayaran..."}
                         </>
@@ -1305,6 +1343,11 @@ export default function PembayaranPaketPage() {
                         <>
                           <Send className="h-4 w-4" />
                           Proses COD
+                        </>
+                      ) : pendingSubTab === "cod_ongkir" ? (
+                        <>
+                          <Send className="h-4 w-4" />
+                          Proses COD Ongkir
                         </>
                       ) : isCorporate ? (
                         <>
