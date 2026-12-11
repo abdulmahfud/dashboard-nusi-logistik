@@ -19,6 +19,9 @@ export interface OrderInfo {
    * TrackingDisplay untuk menghitung ulang Shipment.insurance_cost sendiri
    * (0.5% dari item_value), bukan memakai angka asuransi internal vendor. */
   insurance_selected?: boolean;
+  /** REGULER/COD/COD_ONGKIR (Order.service_code) - jenis pengiriman/metode
+   * pembayaran, beda dari Shipment.service_code (kode layanan vendor). */
+  service_code?: string | null;
 }
 
 export interface StandardizedTrackingData {

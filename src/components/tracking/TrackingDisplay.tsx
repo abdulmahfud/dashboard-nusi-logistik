@@ -24,6 +24,7 @@ export const TrackingDisplay: React.FC<TrackingDisplayProps> = ({ result }) => {
     user_id: result.order_info?.user_id ?? 0,
     item_value: result.order_info?.item_value ?? 0,
     insurance_selected: result.order_info?.insurance_selected ?? false,
+    service_code: result.order_info?.service_code ?? null,
   };
 
   const safeCurrentStatus = tracking_data?.current_status ?? {
@@ -150,7 +151,10 @@ export const TrackingDisplay: React.FC<TrackingDisplayProps> = ({ result }) => {
         {/* Kolom samping: order & pengiriman */}
         <div className="min-w-0 space-y-6">
           <OrderInfoCard orderInfo={safeOrderInfo} />
-          <ShipmentInfoCard shipment={safeShipment} />
+          <ShipmentInfoCard
+            shipment={safeShipment}
+            paymentMethod={safeOrderInfo.service_code}
+          />
         </div>
       </div>
     </div>

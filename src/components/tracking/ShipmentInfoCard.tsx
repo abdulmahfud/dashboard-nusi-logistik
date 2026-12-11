@@ -6,10 +6,27 @@ import { Field, TrackCard, chipCls, formatDateTimeLong } from "./tracking-ui";
 
 interface ShipmentInfoCardProps {
   shipment: Shipment;
+  /** REGULER/COD/COD_ONGKIR (Order.service_code) - metode pembayaran, beda
+   * dari shipment.service_code (kode layanan vendor seperti REG/YES/EZ). */
+  paymentMethod?: string | null;
 }
+
+const paymentMethodLabel = (code: string | null | undefined) => {
+  switch (code) {
+    case "REGULER":
+      return "Reguler";
+    case "COD":
+      return "COD";
+    case "COD_ONGKIR":
+      return "COD Ongkir";
+    default:
+      return code ?? null;
+  }
+};
 
 export const ShipmentInfoCard: React.FC<ShipmentInfoCardProps> = ({
   shipment,
+  paymentMethod,
 }) => {
   const formatCurrency = (amount: number | null) => {
     if (amount === null) return "N/A";
@@ -30,6 +47,11 @@ export const ShipmentInfoCard: React.FC<ShipmentInfoCardProps> = ({
   return (
     <TrackCard icon={Box} title="Informasi Pengiriman">
       <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+        {paymentMethodLabel(paymentMethod) && (
+          <Field label="Jenis Pengiriman">
+            <span className={chipCls}>{paymentMethodLabel(paymentMethod)}</span>
+          </Field>
+        )}
         {shipment.service_code && (
           <Field label="Kode Layanan">
             <span className={chipCls}>{shipment.service_code}</span>
