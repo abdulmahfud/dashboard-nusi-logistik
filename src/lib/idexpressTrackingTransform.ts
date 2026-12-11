@@ -303,6 +303,7 @@ function transformIdexpressData(
         service_fee: null,
         shipping_cost: shippingCost,
         cod_value: 0,
+        cod_goods_value: 0,
         insurance_cost: toNumber(item.insuranceAmount) ?? 0,
         total_amount: shippingCost,
         booking_id: basic.orderNo || null,

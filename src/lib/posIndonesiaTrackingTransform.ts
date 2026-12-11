@@ -400,6 +400,7 @@ export function transformPosIndonesiaTrackingResponse(
       service_fee: posResponse.connote_service_price || null,
       shipping_cost: posResponse.connote_amount || posResponse.connote_service_price || null,
       cod_value: isCod ? codValue || Number(customField.total_cod ?? 0) : 0,
+      cod_goods_value: 0,
       insurance_cost: Number(posResponse.connote_surcharge_amount ?? 0) || 0,
       total_amount: posResponse.connote_amount || null,
       booking_id: posResponse.connote_booking_code || null,

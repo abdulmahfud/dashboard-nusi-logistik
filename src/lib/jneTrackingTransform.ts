@@ -159,6 +159,7 @@ export function transformJneTrackingResponse(
       service_fee: cnote.freight_charge ? parseFloat(cnote.freight_charge) : null,
       shipping_cost: cnote.shippingcost ? parseFloat(cnote.shippingcost) : null,
       cod_value: 0,
+      cod_goods_value: 0,
       insurance_cost: cnote.insuranceamount ? parseFloat(cnote.insuranceamount) : 0,
       total_amount: cnote.cnote_amount ? parseFloat(cnote.cnote_amount) : null,
       booking_id: null,

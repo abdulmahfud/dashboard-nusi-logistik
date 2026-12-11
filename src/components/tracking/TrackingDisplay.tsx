@@ -23,6 +23,7 @@ export const TrackingDisplay: React.FC<TrackingDisplayProps> = ({ result }) => {
     created_at: result.order_info?.created_at ?? new Date().toISOString(),
     user_id: result.order_info?.user_id ?? 0,
     item_value: result.order_info?.item_value ?? 0,
+    cod_value: result.order_info?.cod_value ?? 0,
     insurance_selected: result.order_info?.insurance_selected ?? false,
     service_code: result.order_info?.service_code ?? null,
   };
@@ -36,6 +37,38 @@ export const TrackingDisplay: React.FC<TrackingDisplayProps> = ({ result }) => {
   };
 
   const shipmentFromApi = tracking_data?.shipment;
+
+  // Asuransi selalu 0.5% dari nilai barang (sesuai formula platform kita -
+  // lihat getInsuranceCost() di CalculationResults.tsx) untuk SEMUA
+  // ekspedisi, bukan angka internal yang dilaporkan vendor lewat tracking
+  // mereka sendiri (itu basis liabilitas vendor, bukan fee kita, dan tidak
+  // konsisten antar vendor - lihat percakapan soal AWB JNE
+  // 0678242600000177 yang sempat menampilkan Rp5.020 dari vendor).
+  const insuranceCost = safeOrderInfo.insurance_selected
+    ? Math.round(safeOrderInfo.item_value * 0.005)
+    : 0;
+
+  const isCod = safeOrderInfo.cod_value > 0;
+  const isCodOngkir = safeOrderInfo.service_code === "COD_ONGKIR";
+  const codFee = isCod ? Math.round(safeOrderInfo.item_value * 0.05) : 0;
+  // "Nilai Barang" di kartu Informasi Pengiriman: komponen nilai barang yang
+  // ditagihkan ke penerima lewat COD (item_value + fee COD 5%) - untuk
+  // varian COD Ongkir, nilai barang itu sendiri TIDAK ditagihkan ke
+  // penerima (lihat docs/be-fe/cod-ongkir.md), jadi di sini cuma fee-nya.
+  const codGoodsValue = isCod
+    ? isCodOngkir
+      ? codFee
+      : safeOrderInfo.item_value + codFee
+    : 0;
+  // Biaya Pengiriman murni (ongkir saja), dihitung sebagai sisa dari
+  // cod_value - bukan field shipping_cost mentah dari vendor, karena field
+  // itu kadang sudah digabung dengan komponen lain (mis. shippingcost JNE
+  // untuk AWB 0678242600000177 = Rp15.020, padahal ongkir aslinya cuma
+  // Rp10.000 - vendor menggabungkannya dengan insuranceamount mereka).
+  const codShippingCost = isCod
+    ? Math.max(0, safeOrderInfo.cod_value - codGoodsValue - insuranceCost)
+    : (shipmentFromApi?.shipping_cost ?? null);
+
   const safeShipment = {
     service_code: shipmentFromApi?.service_code ?? null,
     service_name: shipmentFromApi?.service_name ?? null,
@@ -44,17 +77,10 @@ export const TrackingDisplay: React.FC<TrackingDisplayProps> = ({ result }) => {
     pieces: shipmentFromApi?.pieces ?? 0,
     koli: shipmentFromApi?.koli ?? 0,
     service_fee: shipmentFromApi?.service_fee ?? null,
-    shipping_cost: shipmentFromApi?.shipping_cost ?? null,
+    shipping_cost: codShippingCost,
     cod_value: shipmentFromApi?.cod_value ?? 0,
-    // Asuransi selalu 0.5% dari nilai barang (sesuai formula platform kita -
-    // lihat getInsuranceCost() di CalculationResults.tsx) untuk SEMUA
-    // ekspedisi, bukan angka internal yang dilaporkan vendor lewat tracking
-    // mereka sendiri (itu basis liabilitas vendor, bukan fee kita, dan
-    // tidak konsisten antar vendor - lihat percakapan soal AWB JNE
-    // 0678242600000177 yang sempat menampilkan Rp5.020 dari vendor).
-    insurance_cost: safeOrderInfo.insurance_selected
-      ? Math.round(safeOrderInfo.item_value * 0.005)
-      : 0,
+    cod_goods_value: codGoodsValue,
+    insurance_cost: insuranceCost,
     total_amount: shipmentFromApi?.total_amount ?? null,
     booking_id: shipmentFromApi?.booking_id ?? null,
     invoice_no: shipmentFromApi?.invoice_no ?? null,

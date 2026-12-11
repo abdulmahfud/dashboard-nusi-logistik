@@ -151,6 +151,7 @@ export function transformSapTrackingResponse(
           ? shippingCostNumber
           : null,
         cod_value: 0,
+        cod_goods_value: 0,
         insurance_cost: 0,
         total_amount: null,
         booking_id: null,

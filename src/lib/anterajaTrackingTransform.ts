@@ -232,6 +232,7 @@ export function transformAnterAjaTrackingResponse(
       service_fee: order?.service_fee || null,
       shipping_cost: order?.service_fee || null,
       cod_value: 0,
+      cod_goods_value: 0,
       insurance_cost: 0,
       total_amount: order?.service_fee || null,
       booking_id: order?.booking_id || null,

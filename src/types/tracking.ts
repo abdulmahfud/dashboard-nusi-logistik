@@ -57,6 +57,10 @@ export interface Shipment {
   service_fee: number | null;
   shipping_cost: number | null;
   cod_value: number;
+  /** Komponen nilai barang yang ditagihkan ke penerima lewat COD (item_value
+   * + fee COD 5%, atau cuma fee-nya untuk COD Ongkir) - ditampilkan di kartu
+   * "Informasi Pengiriman" sebagai "Nilai Barang", bukan cod_value penuh. */
+  cod_goods_value: number;
   insurance_cost: number;
   total_amount: number | null;
   booking_id: string | null;

@@ -210,6 +210,7 @@ export function transformPaxelTrackingResponse(
         service_fee: null,
         shipping_cost: d.shipping_cost ?? null,
         cod_value: 0,
+        cod_goods_value: 0,
         insurance_cost: 0,
         total_amount: d.invoice_value ?? null,
         booking_id: d.invoice_number || null,

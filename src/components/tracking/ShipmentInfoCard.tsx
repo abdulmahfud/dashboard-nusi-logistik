@@ -74,8 +74,10 @@ export const ShipmentInfoCard: React.FC<ShipmentInfoCardProps> = ({
         <Field label="Biaya Pengiriman">
           {formatCurrency(shipment.shipping_cost)}
         </Field>
-        {shipment.cod_value > 0 && (
-          <Field label="Nilai COD">{formatCurrency(shipment.cod_value)}</Field>
+        {shipment.cod_goods_value > 0 && (
+          <Field label="Nilai Barang">
+            {formatCurrency(shipment.cod_goods_value)}
+          </Field>
         )}
         {shipment.insurance_cost > 0 && (
           <Field label="Biaya Asuransi">

@@ -134,6 +134,7 @@ export function transformJntTrackingResponse(
         service_fee: null,
         shipping_cost: shippingCost,
         cod_value: codValue,
+        cod_goods_value: 0,
         insurance_cost: insuranceCost,
         total_amount: totalAmount,
         booking_id: null,
