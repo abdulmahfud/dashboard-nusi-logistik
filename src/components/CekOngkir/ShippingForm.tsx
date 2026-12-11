@@ -20,11 +20,13 @@ import {
 } from "@/lib/apiClient";
 import { notifyShipmentCost422Rejections } from "@/lib/shipment-cost-errors";
 
+type PaymentMethod = "cod" | "non-cod" | "cod-ongkir";
+
 interface ShippingFormProps {
   onResult?: (result: Record<string, unknown>) => void;
   setIsSearching?: (isSearching: boolean) => void;
   /** Dipanggil setiap metode pembayaran berganti, supaya parent bisa menghapus hasil cek ongkir lama. */
-  onPaymentMethodChange?: (method: "cod" | "non-cod") => void;
+  onPaymentMethodChange?: (method: PaymentMethod) => void;
 }
 
 interface AddressResult {
@@ -69,13 +71,12 @@ export default function ShippingForm({
     useInsurance: false,
   });
   // Lihat docs/be-fe/filter-ekspedisi-cod-cek-ongkir.md — menentukan vendor
-  // mana yang boleh tampil dan dikirim sebagai `is_cod` ke cek ongkir.
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "non-cod">(
-    "cod"
-  );
+  // mana yang boleh tampil dan dikirim sebagai `is_cod`/`serviceType` ke cek ongkir.
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
 
   const handlePaymentMethodChange = (value: string) => {
-    const method = value === "non-cod" ? "non-cod" : "cod";
+    const method: PaymentMethod =
+      value === "non-cod" || value === "cod-ongkir" ? value : "cod";
     setPaymentMethod(method);
     onPaymentMethodChange?.(method);
   };
@@ -220,12 +221,18 @@ export default function ShippingForm({
       const vendorSettings = Array.isArray(vendorSettingsResponse.data)
         ? vendorSettingsResponse.data
         : [];
-      const isCodOrder = paymentMethod === "cod";
+      const isCodOngkirOrder = paymentMethod === "cod-ongkir";
+      const isCodOrder = paymentMethod === "cod" || isCodOngkirOrder;
 
       const allowedVendors = new Set(
         vendorSettings
           .filter(
-            (item) => item.is_active && (!isCodOrder || item.is_cod_active)
+            (item) =>
+              item.is_active &&
+              (!isCodOrder ||
+                (isCodOngkirOrder
+                  ? item.is_cod_active && item.is_cod_ongkir_active
+                  : item.is_cod_active))
           )
           .map((item) => normalizeVendorKey(item.vendor))
       );
@@ -233,9 +240,11 @@ export default function ShippingForm({
       if (allowedVendors.size === 0) {
         onResult?.({
           error: true,
-          message: isCodOrder
-            ? "Saat ini tidak ada ekspedisi yang mendukung COD."
-            : "Saat ini tidak ada ekspedisi yang aktif.",
+          message: isCodOngkirOrder
+            ? "Saat ini tidak ada ekspedisi yang mendukung COD Ongkir."
+            : isCodOrder
+              ? "Saat ini tidak ada ekspedisi yang mendukung COD."
+              : "Saat ini tidak ada ekspedisi yang aktif.",
         });
         if (setIsSearching) setIsSearching(false);
         return;
@@ -255,6 +264,11 @@ export default function ShippingForm({
         destination_district: selectedDest.district.toUpperCase(),
         weight: weightInKg,
         is_cod: isCodOrder,
+        // Lapis pengaman kedua di BE (lihat docs/be-fe/cod-ongkir.md) -
+        // ExpeditionAvailabilityService::payloadIndicatesCodOngkir() menolak
+        // vendor dengan is_cod_ongkir_active false meski filter FE di atas
+        // lolos karena cache vendor settings basi.
+        ...(isCodOngkirOrder ? { serviceType: "COD_ONGKIR" } : {}),
         // Paxel menghitung harga berdasarkan dimensi paket (small/medium/large),
         // bukan berat - tanpa ini Paxel selalu quote pakai dimensi default
         // backend (20x15x10cm), bukan ukuran yang diisi user di form ini.
@@ -546,7 +560,7 @@ export default function ShippingForm({
           <RadioGroup
             value={paymentMethod}
             onValueChange={handlePaymentMethodChange}
-            className="grid grid-cols-1 gap-3 sm:max-w-lg sm:grid-cols-2"
+            className="grid grid-cols-1 gap-3 sm:max-w-2xl sm:grid-cols-3"
           >
             <label
               htmlFor="cek-ongkir-cod"
@@ -563,6 +577,29 @@ export default function ShippingForm({
                 </div>
                 <div className="text-xs text-slate-500">
                   Hanya ekspedisi yang mendukung COD
+                </div>
+              </div>
+            </label>
+
+            <label
+              htmlFor="cek-ongkir-cod-ongkir"
+              className={`flex items-start gap-3 rounded-xl border-2 p-3 cursor-pointer transition-colors ${
+                paymentMethod === "cod-ongkir"
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-slate-200 bg-white hover:border-slate-300"
+              }`}
+            >
+              <RadioGroupItem
+                value="cod-ongkir"
+                id="cek-ongkir-cod-ongkir"
+                className="mt-0.5"
+              />
+              <div>
+                <div className="text-sm font-medium text-slate-900">
+                  COD Ongkir
+                </div>
+                <div className="text-xs text-slate-500">
+                  Penerima hanya bayar ongkir + fee
                 </div>
               </div>
             </label>

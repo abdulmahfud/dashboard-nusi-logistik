@@ -866,7 +866,7 @@ export default function RegularPackageForm({
               item.is_active &&
               (!isCodOrder ||
                 (isCodOngkirOrder
-                  ? item.is_cod_ongkir_active
+                  ? item.is_cod_active && item.is_cod_ongkir_active
                   : item.is_cod_active))
           )
           .map((item) => normalizeVendorKey(item.vendor))
@@ -913,6 +913,11 @@ export default function RegularPackageForm({
         destination_district: destDistrict.toUpperCase(),
         weight: weightInKg,
         is_cod: isCodOrder,
+        // Lapis pengaman kedua di BE (lihat docs/be-fe/cod-ongkir.md) -
+        // ExpeditionAvailabilityService::payloadIndicatesCodOngkir() menolak
+        // vendor dengan is_cod_ongkir_active false meski filter FE di atas
+        // lolos karena cache vendor settings basi.
+        ...(isCodOngkirOrder ? { serviceType: "COD_ONGKIR" } : {}),
         // Paxel menghitung harga berdasarkan dimensi paket (small/medium/large),
         // bukan berat - tanpa ini Paxel selalu quote pakai dimensi default
         // backend (20x15x10cm), bukan ukuran yang diisi user di form ini.

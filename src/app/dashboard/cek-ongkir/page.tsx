@@ -18,12 +18,16 @@ const CekOngkir = () => {
   >(undefined);
   // Default di ShippingForm adalah "cod" — samakan di sini supaya perubahan
   // pertama kali ikut terdeteksi.
-  const lastPaymentMethodRef = useRef<"cod" | "non-cod" | undefined>("cod");
+  const lastPaymentMethodRef = useRef<
+    "cod" | "non-cod" | "cod-ongkir" | undefined
+  >("cod");
 
-  // Metode pembayaran COD/Non-COD menentukan ekspedisi mana yang boleh
-  // tampil (lihat docs/be-fe/filter-ekspedisi-cod-cek-ongkir.md), jadi hasil
-  // lama harus dihapus saat metode berganti agar user cek ongkir ulang.
-  const handlePaymentMethodChange = (method: "cod" | "non-cod") => {
+  // Metode pembayaran COD/COD Ongkir/Non-COD menentukan ekspedisi mana yang
+  // boleh tampil (lihat docs/be-fe/filter-ekspedisi-cod-cek-ongkir.md), jadi
+  // hasil lama harus dihapus saat metode berganti agar user cek ongkir ulang.
+  const handlePaymentMethodChange = (
+    method: "cod" | "non-cod" | "cod-ongkir"
+  ) => {
     const previousMethod = lastPaymentMethodRef.current;
     if (
       calculationResult &&
