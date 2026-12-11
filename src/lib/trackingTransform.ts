@@ -325,6 +325,18 @@ function applyBhisakirimTrackingTotals(
   // fields under tracking_data.shipment, Lion under cost_details, ID Express
   // not at all) - it's the one reliable place to read the real COD total.
   const orderInfo = r.order_info as Record<string, unknown> | undefined;
+
+  // Several vendor transforms above (JNE included) synthesize their own
+  // order_info stub straight from that vendor's raw tracking payload (e.g.
+  // JNE's cnote has no item_value/insurance flag at all) instead of passing
+  // through the order_info BE's own trackingOrderInfo() returned alongside
+  // it - merge BE's real one back in so item_value/insurance_selected/
+  // cod_value (used by TrackingDisplay to compute insurance_cost) actually
+  // reach the UI regardless of which vendor branch produced `result`.
+  if (orderInfo) {
+    result.order_info = { ...result.order_info, ...orderInfo } as StandardizedTrackingResponse["order_info"];
+  }
+
   const orderCodValue = orderInfo?.cod_value;
   if (typeof orderCodValue === "number" && orderCodValue > 0) {
     result.tracking_data.shipment.cod_value = orderCodValue;
@@ -365,7 +377,10 @@ export function normalizeTrackingResponse(
     if (nested) {
       const nestedTransformed = tryTransformVendorResponse(nested, awbNo);
       if (nestedTransformed) {
-        return applyBhisakirimTrackingTotals(nestedTransformed, nested);
+        // Pass the original `response`, not `nested` (= response.data) -
+        // order_info is a sibling of `data` at the top level, so reading it
+        // off `nested` here would always come back empty.
+        return applyBhisakirimTrackingTotals(nestedTransformed, response);
       }
       if (isFullyStandardizedTrackingResponse(nested)) {
         return nested;
