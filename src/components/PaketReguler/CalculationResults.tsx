@@ -397,6 +397,10 @@ export default function CalculationResults({
   }, [result]); // Only depend on result changes, not isSearching or formData
 
   const isCOD = formData?.formData?.paymentMethod === "cod";
+  // COD Ongkir: penerima hanya bayar ongkir + 5% dari nilai barang (tanpa
+  // nilai barang itu sendiri) - lihat docs/be-fe/cod-ongkir.md di BE repo.
+  const isCodOngkir = formData?.formData?.paymentMethod === "cod-ongkir";
+  const isAnyCod = isCOD || isCodOngkir;
 
   // Build shippingOptions from API result if present
   const shippingOptions: ShippingOption[] = useMemo(() => {
@@ -1205,7 +1209,9 @@ export default function CalculationResults({
     );
 
     const itemValue = parseInt(formData?.itemValue || "0");
-    const isCOD = formData?.paymentMethod === "cod";
+    const isCOD =
+      formData?.paymentMethod === "cod" ||
+      formData?.paymentMethod === "cod-ongkir";
 
     // COD fee: 5% of item value
     const codFee = isCOD ? Math.round(itemValue * 0.05) : 0;
@@ -1230,8 +1236,10 @@ export default function CalculationResults({
 
   const getCODFee = () => {
     const itemValue = getItemValue();
-    const isCOD = formData?.paymentMethod === "cod";
-    // COD fee: 5% of item value
+    const isCOD =
+      formData?.paymentMethod === "cod" ||
+      formData?.paymentMethod === "cod-ongkir";
+    // COD fee: 5% of item value (sama untuk COD biasa maupun COD Ongkir)
     return isCOD ? Math.round(itemValue * 0.05) : 0;
   };
 
@@ -1269,8 +1277,18 @@ export default function CalculationResults({
     // 3.000, harga final 21.000 - PERSIS sama dengan tagihan asli POS di
     // akun kami). Nilai COD yang ditagihkan ke penerima (dan muncul di
     // tracking/resi/laporan pengiriman) = harga final itu + markup 5% kita.
+    // COD Ongkir: penerima hanya bayar ongkir + 5% dari nilai barang - TANPA
+    // nilai barang itu sendiri (lihat docs/be-fe/cod-ongkir.md di BE repo).
+    // Fee 5%-nya tetap dihitung dari item_value, bukan dari ongkir.
     let codValue = 0;
-    if (formData.formData.paymentMethod === "cod") {
+    if (formData.formData.paymentMethod === "cod-ongkir") {
+      const shippingCost = parseInt(
+        selectedShippingOption.price.replace(/[^\d]/g, "")
+      );
+      const insuranceCost = getInsuranceCost();
+      const codFee = getCODFee();
+      codValue = shippingCost + insuranceCost + codFee;
+    } else if (formData.formData.paymentMethod === "cod") {
       const itemValue = getItemValue();
       const shippingCost = parseInt(
         selectedShippingOption.price.replace(/[^\d]/g, "")
@@ -1457,7 +1475,12 @@ export default function CalculationResults({
       sender: sender,
       receiver: receiver,
       pickup: pickup,
-      serviceType: formData.formData.paymentMethod === "cod" ? "COD" : "REGULER",
+      serviceType:
+        formData.formData.paymentMethod === "cod-ongkir"
+          ? "COD_ONGKIR"
+          : formData.formData.paymentMethod === "cod"
+            ? "COD"
+            : "REGULER",
       detail: {
         weight: weightInKg,
         qty: qty,
@@ -1522,7 +1545,7 @@ export default function CalculationResults({
       // halaman ini.
       const response = await createOrder(shippingData.vendor, {
         shipping_data: shippingData,
-        amount: isCOD ? 0 : calculateTotal(),
+        amount: isAnyCod ? 0 : calculateTotal(),
       });
 
       if (response.success && response.data) {
@@ -1581,7 +1604,9 @@ export default function CalculationResults({
         ? "Pengiriman COD Anda sedang diproses. Detail pesanan tercantum di bawah."
         : isCOD
           ? "Paket COD Anda sudah disimpan. Lanjutkan ke halaman Pembayaran Paket untuk memproses pengiriman ke ekspedisi."
-          : isCorporate
+          : isCodOngkir
+            ? "Paket COD Ongkir Anda sudah disimpan. Lanjutkan ke halaman Pembayaran Paket untuk memproses pengiriman ke ekspedisi."
+            : isCorporate
             ? "Paket Anda sudah disimpan. Lanjutkan ke halaman Pembayaran Paket untuk diproses ke ekspedisi menggunakan limit kredit."
             : "Paket Anda sudah disimpan. Lanjutkan ke halaman Pembayaran Paket untuk melakukan pembayaran.",
       awb_no: order.awb_no ?? undefined,
@@ -1751,7 +1776,7 @@ export default function CalculationResults({
 
           {/* Akun corporate (kerja sama): tidak ada pilihan metode bayar
               sama sekali — ongkir otomatis masuk ke limit kredit. */}
-          {!isCOD && isCorporate && (
+          {!isAnyCod && isCorporate && (
             <Card className="overflow-hidden border-indigo-200">
               <div className="bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-3">
                 <div className="flex items-center gap-2 text-white">
@@ -1891,7 +1916,8 @@ export default function CalculationResults({
                     </span>
                   </div>
                 )}
-                {formData?.paymentMethod === "cod" && (
+                {(formData?.paymentMethod === "cod" ||
+                  formData?.paymentMethod === "cod-ongkir") && (
                   <div className="flex justify-between">
                     <span>Biaya COD</span>
                     <span className="font-medium">
@@ -1930,6 +1956,31 @@ export default function CalculationResults({
                       </span>
                     </div>
                     {/* Total Pembayaran untuk COD: tidak ada pembayaran */}
+                    <div className="flex justify-between text-lg font-bold text-green-600 mt-2 pt-2 border-t">
+                      <span>Total Pembayaran</span>
+                      <span>Rp 0 (Tidak ada pembayaran)</span>
+                    </div>
+                  </>
+                ) : formData?.paymentMethod === "cod-ongkir" ? (
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-blue-600 font-medium">
+                        Ditagihkan penerima
+                      </span>
+                      <span className="font-medium text-blue-600">
+                        Rp
+                        {(
+                          parseInt(
+                            selectedShippingOption.price.replace(/[^\d]/g, "")
+                          ) +
+                          getCODFee() +
+                          getInsuranceCost()
+                        ).toLocaleString("id-ID")}
+                      </span>
+                    </div>
+                    {/* Tidak ada "Nilai Pencairan" - seluruh dana yang
+                        ditagihkan jadi pendapatan BhisaKirim, nilai barang
+                        sudah diselesaikan sender di luar platform. */}
                     <div className="flex justify-between text-lg font-bold text-green-600 mt-2 pt-2 border-t">
                       <span>Total Pembayaran</span>
                       <span>Rp 0 (Tidak ada pembayaran)</span>
@@ -2093,7 +2144,7 @@ export default function CalculationResults({
                 <StatusBadge
                   status="pending"
                   label={
-                    isCOD || isCorporate
+                    isAnyCod || isCorporate
                       ? "Belum Diproses"
                       : "Menunggu Pembayaran"
                   }
@@ -2133,7 +2184,7 @@ export default function CalculationResults({
                 className="h-11 gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-500 font-semibold text-white hover:from-blue-600 hover:to-indigo-600"
               >
                 <CreditCard className="h-4 w-4" />
-                {isCOD || isCorporate
+                {isAnyCod || isCorporate
                   ? "Lihat & Proses Paket"
                   : "Lakukan Pembayaran"}
               </Button>

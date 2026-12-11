@@ -77,6 +77,7 @@ const switchCls =
 type DraftRow = {
   is_active: boolean;
   is_cod_active: boolean;
+  is_cod_ongkir_active: boolean;
   note: string;
   /** Id grup, atau NO_GROUP kalau tanpa grup. Lihat docs/be-fe/expedition-groups.md §3 */
   expedition_group_id: string;
@@ -86,6 +87,7 @@ function toDraft(row: ExpeditionVendorSetting): DraftRow {
   return {
     is_active: row.is_active,
     is_cod_active: row.is_cod_active,
+    is_cod_ongkir_active: row.is_cod_ongkir_active,
     note: row.note ?? "",
     expedition_group_id:
       row.expedition_group_id != null
@@ -100,6 +102,7 @@ function draftDirty(row: ExpeditionVendorSetting, draft: DraftRow): boolean {
   return (
     row.is_active !== draft.is_active ||
     row.is_cod_active !== draft.is_cod_active ||
+    row.is_cod_ongkir_active !== draft.is_cod_ongkir_active ||
     (row.note ?? "") !== draft.note ||
     currentGroup !== draft.expedition_group_id
   );
@@ -145,6 +148,7 @@ export default function ExpeditionVendorSettingsPage() {
           vendor: "sap",
           is_active: true,
           is_cod_active: true,
+          is_cod_ongkir_active: true,
           note: "Auto-added dari frontend (vendor SAP).",
           created_at: nowIso,
           updated_at: nowIso,
@@ -197,12 +201,15 @@ export default function ExpeditionVendorSettingsPage() {
     const body: {
       is_active?: boolean;
       is_cod_active?: boolean;
+      is_cod_ongkir_active?: boolean;
       note?: string | null;
       expedition_group_id?: number | null;
     } = {};
     if (row.is_active !== draft.is_active) body.is_active = draft.is_active;
     if (row.is_cod_active !== draft.is_cod_active)
       body.is_cod_active = draft.is_cod_active;
+    if (row.is_cod_ongkir_active !== draft.is_cod_ongkir_active)
+      body.is_cod_ongkir_active = draft.is_cod_ongkir_active;
     if ((row.note ?? "") !== draft.note) body.note = draft.note || null;
     const currentGroup =
       row.expedition_group_id != null ? String(row.expedition_group_id) : NO_GROUP;
@@ -331,6 +338,9 @@ export default function ExpeditionVendorSettingsPage() {
                         <TableHead className={`${headCls} whitespace-nowrap`}>
                           COD Aktif
                         </TableHead>
+                        <TableHead className={`${headCls} whitespace-nowrap`}>
+                          COD Ongkir Aktif
+                        </TableHead>
                         <TableHead className={`${headCls} min-w-[220px]`}>
                           Catatan
                         </TableHead>
@@ -414,6 +424,22 @@ export default function ExpeditionVendorSettingsPage() {
                                   }
                                   disabled={disabled}
                                   aria-label="COD aktif"
+                                  className={switchCls}
+                                />
+                              </TableCell>
+                              <TableCell className="py-4">
+                                <Switch
+                                  checked={
+                                    draft?.is_cod_ongkir_active ??
+                                    row.is_cod_ongkir_active
+                                  }
+                                  onCheckedChange={(v) =>
+                                    updateDraft(row.id, {
+                                      is_cod_ongkir_active: v,
+                                    })
+                                  }
+                                  disabled={disabled}
+                                  aria-label="COD Ongkir aktif"
                                   className={switchCls}
                                 />
                               </TableCell>

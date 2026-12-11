@@ -286,7 +286,11 @@ export default function RegularPackageForm({
   // Jangan biarkan user "terjebak" di COD yang sebenarnya terkunci —
   // alihkan otomatis ke Non-COD kalau belum eligible.
   useEffect(() => {
-    if (!codEligible && formData.paymentMethod === "cod") {
+    if (
+      !codEligible &&
+      (formData.paymentMethod === "cod" ||
+        formData.paymentMethod === "cod-ongkir")
+    ) {
       handleChange("paymentMethod", "non-cod");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -852,12 +856,18 @@ export default function RegularPackageForm({
       const vendorSettings = Array.isArray(vendorSettingsResponse.data)
         ? vendorSettingsResponse.data
         : [];
-      const isCodOrder = formData.paymentMethod === "cod";
+      const isCodOngkirOrder = formData.paymentMethod === "cod-ongkir";
+      const isCodOrder = formData.paymentMethod === "cod" || isCodOngkirOrder;
 
       const allowedVendors = new Set<VendorKey>(
         vendorSettings
           .filter(
-            (item) => item.is_active && (!isCodOrder || item.is_cod_active)
+            (item) =>
+              item.is_active &&
+              (!isCodOrder ||
+                (isCodOngkirOrder
+                  ? item.is_cod_ongkir_active
+                  : item.is_cod_active))
           )
           .map((item) => normalizeVendorKey(item.vendor))
           .filter(
@@ -1116,6 +1126,36 @@ export default function RegularPackageForm({
                       </Link>
                     </div>
                   )} */}
+                </div>
+              </label>
+
+              {/* COD Ongkir Option */}
+              <label
+                htmlFor="cod-ongkir"
+                className={`flex items-start gap-3 rounded-xl border-2 p-4 transition-colors ${
+                  !codEligible
+                    ? "cursor-not-allowed border-slate-200 bg-slate-50 opacity-70"
+                    : formData.paymentMethod === "cod-ongkir"
+                      ? "cursor-pointer border-blue-500 bg-blue-50"
+                      : "cursor-pointer border-slate-200 bg-white hover:border-slate-300"
+                }`}
+              >
+                <RadioGroupItem
+                  value="cod-ongkir"
+                  id="cod-ongkir"
+                  className="mt-0.5"
+                  disabled={!codEligible}
+                />
+                <div>
+                  <div className="flex items-center gap-1.5 font-medium text-slate-900">
+                    COD Ongkir
+                    {!codEligible && (
+                      <Lock className="h-3.5 w-3.5 text-slate-400" aria-hidden />
+                    )}
+                  </div>
+                  <div className="text-sm text-slate-500">
+                    Penerima hanya bayar ongkir + 5% dari nilai barang
+                  </div>
                 </div>
               </label>
 

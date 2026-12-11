@@ -4,6 +4,8 @@ export interface ExpeditionVendorSetting {
   vendor: string;
   is_active: boolean;
   is_cod_active: boolean;
+  /** Toggle khusus varian "COD Ongkir" (penerima hanya bayar ongkir + 5% nilai barang) - lihat docs/be-fe/cod-ongkir.md. Default false untuk POS Indonesia karena vendor itu menghitung ulang CCOD sendiri dari valuegoods+ongkir. */
+  is_cod_ongkir_active: boolean;
   note: string | null;
   created_at: string;
   updated_at: string;
@@ -31,6 +33,7 @@ export interface ExpeditionVendorSettingsListResponse {
 export type ExpeditionVendorSettingPatchBody = {
   is_active?: boolean;
   is_cod_active?: boolean;
+  is_cod_ongkir_active?: boolean;
   note?: string | null;
   /** Id grup tujuan, atau null untuk melepas vendor dari grup. */
   expedition_group_id?: number | null;
