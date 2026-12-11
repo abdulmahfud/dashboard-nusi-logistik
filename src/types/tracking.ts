@@ -13,6 +13,12 @@ export interface OrderInfo {
   status: string;
   created_at: string;
   user_id: number;
+  cod_value?: number;
+  item_value?: number;
+  /** Apakah asuransi dipilih saat order dibuat (detail.insurance) - dipakai
+   * TrackingDisplay untuk menghitung ulang Shipment.insurance_cost sendiri
+   * (0.5% dari item_value), bukan memakai angka asuransi internal vendor. */
+  insurance_selected?: boolean;
 }
 
 export interface StandardizedTrackingData {

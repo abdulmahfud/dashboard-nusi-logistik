@@ -22,6 +22,8 @@ export const TrackingDisplay: React.FC<TrackingDisplayProps> = ({ result }) => {
     status: result.order_info?.status ?? "-",
     created_at: result.order_info?.created_at ?? new Date().toISOString(),
     user_id: result.order_info?.user_id ?? 0,
+    item_value: result.order_info?.item_value ?? 0,
+    insurance_selected: result.order_info?.insurance_selected ?? false,
   };
 
   const safeCurrentStatus = tracking_data?.current_status ?? {
@@ -32,22 +34,31 @@ export const TrackingDisplay: React.FC<TrackingDisplayProps> = ({ result }) => {
     datetime: null,
   };
 
-  const safeShipment = tracking_data?.shipment ?? {
-    service_code: null,
-    service_name: null,
-    weight: null,
-    weight_unit: "kg",
-    pieces: 0,
-    koli: 0,
-    service_fee: null,
-    shipping_cost: null,
-    cod_value: 0,
-    insurance_cost: 0,
-    total_amount: null,
-    booking_id: null,
-    invoice_no: null,
-    shipped_date: null,
-    item_name: null,
+  const shipmentFromApi = tracking_data?.shipment;
+  const safeShipment = {
+    service_code: shipmentFromApi?.service_code ?? null,
+    service_name: shipmentFromApi?.service_name ?? null,
+    weight: shipmentFromApi?.weight ?? null,
+    weight_unit: shipmentFromApi?.weight_unit ?? "kg",
+    pieces: shipmentFromApi?.pieces ?? 0,
+    koli: shipmentFromApi?.koli ?? 0,
+    service_fee: shipmentFromApi?.service_fee ?? null,
+    shipping_cost: shipmentFromApi?.shipping_cost ?? null,
+    cod_value: shipmentFromApi?.cod_value ?? 0,
+    // Asuransi selalu 0.5% dari nilai barang (sesuai formula platform kita -
+    // lihat getInsuranceCost() di CalculationResults.tsx) untuk SEMUA
+    // ekspedisi, bukan angka internal yang dilaporkan vendor lewat tracking
+    // mereka sendiri (itu basis liabilitas vendor, bukan fee kita, dan
+    // tidak konsisten antar vendor - lihat percakapan soal AWB JNE
+    // 0678242600000177 yang sempat menampilkan Rp5.020 dari vendor).
+    insurance_cost: safeOrderInfo.insurance_selected
+      ? Math.round(safeOrderInfo.item_value * 0.005)
+      : 0,
+    total_amount: shipmentFromApi?.total_amount ?? null,
+    booking_id: shipmentFromApi?.booking_id ?? null,
+    invoice_no: shipmentFromApi?.invoice_no ?? null,
+    shipped_date: shipmentFromApi?.shipped_date ?? null,
+    item_name: shipmentFromApi?.item_name ?? null,
   };
 
   const safeSender = tracking_data?.sender ?? {
