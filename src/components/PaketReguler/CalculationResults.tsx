@@ -1401,6 +1401,11 @@ export default function CalculationResults({
       vendor = "anteraja";
     } else if (optionId.startsWith("ninja")) {
       vendor = "ninja";
+    } else if (optionId.startsWith("jntcargo")) {
+      // Harus dicek sebelum "jnt" generik di bawah - id J&T Cargo juga
+      // diawali "jnt" (mis. "jntcargo-ez"), jadi kalau urutannya dibalik
+      // semua order J&T Cargo akan salah tersimpan sebagai jntexpress.
+      vendor = "jntcargo";
     } else if (optionId.startsWith("jnt")) {
       vendor = "jntexpress";
     }
