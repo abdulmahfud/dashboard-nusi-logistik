@@ -1154,7 +1154,7 @@ export default function RegularPackageForm({
                     )}
                   </div>
                   <div className="text-sm text-slate-500">
-                    Penerima hanya bayar ongkir + 5% dari nilai barang
+                    Penerima hanya bayar ongkir
                   </div>
                 </div>
               </label>
