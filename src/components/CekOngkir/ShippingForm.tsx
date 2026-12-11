@@ -202,9 +202,22 @@ export default function ShippingForm({
     if (setIsSearching) setIsSearching(true);
 
     // Validasi field wajib
-    if (!formData.weight || !selectedOrigin || !selectedDest) {
+    // Dimensi wajib diisi karena beberapa ekspedisi (mis. Paxel) menghitung
+    // ongkir dari dimensi paket, bukan berat - tanpa ini quote yang muncul
+    // tidak mencerminkan harga sebenarnya.
+    if (
+      !formData.weight ||
+      !formData.length ||
+      !formData.width ||
+      !formData.height ||
+      !selectedOrigin ||
+      !selectedDest
+    ) {
       const missingFields = [];
       if (!formData.weight) missingFields.push("Berat");
+      if (!formData.length) missingFields.push("Panjang");
+      if (!formData.width) missingFields.push("Lebar");
+      if (!formData.height) missingFields.push("Tinggi");
       if (!selectedOrigin) missingFields.push("Alamat Asal");
       if (!selectedDest) missingFields.push("Alamat Tujuan");
 
@@ -272,9 +285,9 @@ export default function ShippingForm({
         // Paxel menghitung harga berdasarkan dimensi paket (small/medium/large),
         // bukan berat - tanpa ini Paxel selalu quote pakai dimensi default
         // backend (20x15x10cm), bukan ukuran yang diisi user di form ini.
-        ...(formData.length ? { length: Number(formData.length) } : {}),
-        ...(formData.width ? { width: Number(formData.width) } : {}),
-        ...(formData.height ? { height: Number(formData.height) } : {}),
+        length: Number(formData.length),
+        width: Number(formData.width),
+        height: Number(formData.height),
       };
 
       // Call all vendor APIs in parallel
@@ -631,7 +644,9 @@ export default function ShippingForm({
 
         <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-slate-800">Data dimensi (opsional)</p>
+            <p className="text-sm font-medium text-slate-800">
+              Data dimensi<span className="text-red-500"> *</span>
+            </p>
             <div className="grid grid-cols-3 gap-3 sm:max-w-lg">
 
               <div className="space-y-1.5">
@@ -642,6 +657,8 @@ export default function ShippingForm({
                   <Input
                     id="length"
                     type="number"
+                    min={1}
+                    required
                     placeholder="Cth : 10"
                     value={formData.length}
                     onChange={(e) => handleChange("length", e.target.value)}
@@ -661,6 +678,8 @@ export default function ShippingForm({
                   <Input
                     id="width"
                     type="number"
+                    min={1}
+                    required
                     placeholder="Cth : 10"
                     value={formData.width}
                     onChange={(e) => handleChange("width", e.target.value)}
@@ -680,6 +699,8 @@ export default function ShippingForm({
                   <Input
                     id="height"
                     type="number"
+                    min={1}
+                    required
                     placeholder="Cth : 10"
                     value={formData.height}
                     onChange={(e) => handleChange("height", e.target.value)}
