@@ -337,6 +337,22 @@ function applyBhisakirimTrackingTotals(
     result.order_info = { ...result.order_info, ...orderInfo } as StandardizedTrackingResponse["order_info"];
   }
 
+  // Beberapa vendor FE transform (JNE, Lion, J&T Cargo, Pos Indonesia) baca
+  // weight/shipping_cost langsung dari raw tracking API vendor, yang sering
+  // 0/null kalau vendor belum menimbang/memproses paket - bukan berarti
+  // order-nya memang tidak ada berat/biaya. order_info.weight_kg dan
+  // .payment_amount (BaseExpeditionService::trackingOrderInfo(), sejak BE
+  // selalu menyertakannya di envelope tingkat atas untuk SEMUA vendor,
+  // termasuk yang bikin shape tracking_data sendiri) jadi fallback generik
+  // satu tempat untuk semua vendor, tanpa perlu ubah tiap *TrackingTransform.ts.
+  if (result.tracking_data.shipment.weight == null || result.tracking_data.shipment.weight === 0) {
+    const weightKg = orderInfo?.weight_kg;
+    if (typeof weightKg === "number" && weightKg > 0) {
+      result.tracking_data.shipment.weight = weightKg * 1000;
+      result.tracking_data.shipment.weight_unit = "grams";
+    }
+  }
+
   const orderCodValue = orderInfo?.cod_value;
   if (typeof orderCodValue === "number" && orderCodValue > 0) {
     result.tracking_data.shipment.cod_value = orderCodValue;
@@ -349,12 +365,26 @@ function applyBhisakirimTrackingTotals(
   // standardizeTrackingResponse()) - only relevant for vendors whose
   // transform actually produces a `shipment` key.
   const td = r.tracking_data;
-  if (!td || typeof td !== "object") return result;
-  const shipment = (td as Record<string, unknown>).shipment;
-  if (!shipment || typeof shipment !== "object") return result;
-  const s = shipment as Record<string, unknown>;
-  if (typeof s.total_amount === "number" && s.total_amount > 0) {
-    result.tracking_data.shipment.total_amount = s.total_amount;
+  if (td && typeof td === "object") {
+    const shipment = (td as Record<string, unknown>).shipment;
+    if (shipment && typeof shipment === "object") {
+      const s = shipment as Record<string, unknown>;
+      if (typeof s.total_amount === "number" && s.total_amount > 0) {
+        result.tracking_data.shipment.total_amount = s.total_amount;
+      }
+    }
+  }
+
+  if (!result.tracking_data.shipment.total_amount || !result.tracking_data.shipment.shipping_cost) {
+    const paymentAmount = orderInfo?.payment_amount;
+    if (typeof paymentAmount === "number" && paymentAmount > 0) {
+      if (!result.tracking_data.shipment.total_amount) {
+        result.tracking_data.shipment.total_amount = paymentAmount;
+      }
+      if (!result.tracking_data.shipment.shipping_cost) {
+        result.tracking_data.shipment.shipping_cost = paymentAmount;
+      }
+    }
   }
 
   return result;
