@@ -38,8 +38,13 @@ export const ShipmentInfoCard: React.FC<ShipmentInfoCardProps> = ({
 
   const formatWeight = (weight: number | null, unit: string) => {
     if (weight === null) return "N/A";
+    // Bulatkan ke maks 2 desimal lalu buang nol di belakang koma (1.00 -> 1,
+    // 1.20 -> 1.2) supaya lebih mudah dibaca user daripada selalu toFixed(2).
     if (unit === "grams" && weight >= 1000) {
-      return `${(weight / 1000).toFixed(2)} kg`;
+      return `${parseFloat((weight / 1000).toFixed(2))} kg`;
+    }
+    if (unit === "kg" || unit?.startsWith("kg")) {
+      return `${parseFloat(weight.toFixed(2))} kg`;
     }
     return `${weight} ${unit}`;
   };
