@@ -612,7 +612,7 @@ export default function ShippingForm({
                   COD Ongkir
                 </div>
                 <div className="text-xs text-slate-500">
-                  Penerima hanya bayar ongkir + fee
+                  Penerima hanya bayar ongkir
                 </div>
               </div>
             </label>

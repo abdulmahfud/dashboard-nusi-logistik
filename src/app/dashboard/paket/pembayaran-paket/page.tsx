@@ -1055,7 +1055,7 @@ export default function PembayaranPaketPage() {
                     {pendingSubTab === "cod"
                       ? "Order COD yang belum terkirim ke ekspedisi — tidak ada pembayaran, langsung diproses ke vendor."
                       : pendingSubTab === "cod_ongkir"
-                        ? "Order COD Ongkir yang belum terkirim ke ekspedisi — penerima hanya bayar ongkir + fee, tidak ada pembayaran di muka."
+                        ? "Order COD Ongkir yang belum terkirim ke ekspedisi — penerima hanya bayar ongkir, tidak ada pembayaran di muka."
                         : isCorporate
                           ? "Order yang belum dikirim ke ekspedisi — pilih beberapa lalu proses sekaligus."
                           : "Order yang belum dibayar — pilih beberapa lalu bayar sekaligus."}
@@ -1286,7 +1286,7 @@ export default function PembayaranPaketPage() {
                   {isCodSubTab && (
                     <p className="border-b border-slate-100 pb-4 text-xs text-slate-500">
                       {pendingSubTab === "cod_ongkir"
-                        ? "Tidak ada pembayaran di muka untuk COD Ongkir — penerima hanya membayar ongkir + fee saat pengiriman, nilai barang tidak ditagihkan."
+                        ? "Tidak ada pembayaran di muka untuk COD Ongkir — penerima hanya membayar ongkir saat pengiriman, nilai barang tidak ditagihkan."
                         : "Tidak ada pembayaran di muka untuk COD — ongkir & nilai barang ditagih tunai ke penerima saat pengiriman."}
                     </p>
                   )}
