@@ -79,7 +79,7 @@ const STATUS_OPTIONS = [
 const PACKAGE_TYPE_OPTIONS = [
   "Semua Jenis Paket",
   "Paket Reguler",
-  "Paket Instant",
+  "COD Ongkir",
   "COD",
 ];
 
@@ -89,8 +89,8 @@ const transformOrderToDeliveryReport = (order: Order): DeliveryReport => {
     packageType = "COD";
   } else if (order.service_type_code === "REGULER") {
     packageType = "Paket Reguler";
-  } else if (order.service_type_code === "INSTANT") {
-    packageType = "Paket Instant";
+  } else if (order.service_type_code === "COD_ONGKIR") {
+    packageType = "COD Ongkir";
   }
 
   const courierService = getVendorLabel(order.vendor);
@@ -363,8 +363,8 @@ const LaporanPengiriman = () => {
     const reguler = dataReport.filter(
       (d) => d.packageType === "Paket Reguler"
     ).length;
-    const instant = dataReport.filter(
-      (d) => d.packageType === "Paket Instant"
+    const codOngkir = dataReport.filter(
+      (d) => d.packageType === "COD Ongkir"
     ).length;
     const cod = dataReport.filter(
       (d) => d.packageType === "COD" || d.shippingMethod === "COD"
@@ -373,10 +373,10 @@ const LaporanPengiriman = () => {
     return {
       total,
       reguler,
-      instant,
+      codOngkir,
       cod,
       regulerPct: pct(reguler),
-      instantPct: pct(instant),
+      codOngkirPct: pct(codOngkir),
       codPct: pct(cod),
     };
   }, [dataReport]);
@@ -556,10 +556,10 @@ const LaporanPengiriman = () => {
                   horizontal
                   icon={Truck}
                   tone="green"
-                  title="Paket Instant"
-                  value={stats.instant}
-                  hint={`${stats.instantPct}% dari total`}
-                  percentage={stats.instantPct}
+                  title="COD Ongkir"
+                  value={stats.codOngkir}
+                  hint={`${stats.codOngkirPct}% dari total`}
+                  percentage={stats.codOngkirPct}
                 />
                 <ProgressStatCard
                   horizontal

@@ -67,9 +67,9 @@ export const STATUS_KEYS = Object.keys(STATUS_META) as StatusKey[];
 /** Sama persis dengan transformOrderToDeliveryReport() di laporan-pengiriman. */
 export function classifyPackageType(
   order: Order
-): "Paket Reguler" | "Paket Instant" | "COD" {
+): "Paket Reguler" | "COD Ongkir" | "COD" {
   if (order.service_type_code === "COD") return "COD";
-  if (order.service_type_code === "INSTANT") return "Paket Instant";
+  if (order.service_type_code === "COD_ONGKIR") return "COD Ongkir";
   return "Paket Reguler";
 }
 
