@@ -1235,12 +1235,21 @@ export default function CalculationResults({
   };
 
   const getCODFee = () => {
+    // COD Ongkir (2026-12-14): Fee = 5% x (Total Ongkir + Rp3.000) -
+    // deliberately literal, not a max()/floor rule despite reading like one;
+    // confirmed explicitly by user. Basis is shippingCost (ongkir), bukan
+    // nilai barang - beda dari fee COD biasa di bawah.
+    if (formData?.paymentMethod === "cod-ongkir") {
+      const shippingCost = selectedShippingOption
+        ? parseInt(selectedShippingOption.price.replace(/[^\d]/g, ""))
+        : 0;
+      return Math.round(0.05 * (shippingCost + 3000));
+    }
     const itemValue = getItemValue();
-    const isCOD =
-      formData?.paymentMethod === "cod" ||
-      formData?.paymentMethod === "cod-ongkir";
-    // COD fee: 5% of item value (sama untuk COD biasa maupun COD Ongkir)
-    return isCOD ? Math.round(itemValue * 0.05) : 0;
+    // COD fee (COD biasa): 5% of item value
+    return formData?.paymentMethod === "cod"
+      ? Math.round(itemValue * 0.05)
+      : 0;
   };
 
   const getInsuranceCost = () => {
@@ -1277,9 +1286,10 @@ export default function CalculationResults({
     // 3.000, harga final 21.000 - PERSIS sama dengan tagihan asli POS di
     // akun kami). Nilai COD yang ditagihkan ke penerima (dan muncul di
     // tracking/resi/laporan pengiriman) = harga final itu + markup 5% kita.
-    // COD Ongkir: penerima hanya bayar ongkir + 5% dari nilai barang - TANPA
-    // nilai barang itu sendiri (lihat docs/be-fe/cod-ongkir.md di BE repo).
-    // Fee 5%-nya tetap dihitung dari item_value, bukan dari ongkir.
+    // COD Ongkir: penerima hanya bayar ongkir + fee - TANPA nilai barang itu
+    // sendiri (lihat docs/be-fe/cod-ongkir.md di BE repo). Fee dihitung dari
+    // getCODFee(): 5% x (ongkir + Rp3.000), BUKAN dari item_value lagi
+    // (update 2026-12-14).
     let codValue = 0;
     if (formData.formData.paymentMethod === "cod-ongkir") {
       const shippingCost = parseInt(
