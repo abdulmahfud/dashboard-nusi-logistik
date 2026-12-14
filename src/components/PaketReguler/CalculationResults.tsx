@@ -1234,16 +1234,28 @@ export default function CalculationResults({
     return parseInt(formData?.itemValue || "0");
   };
 
+  // COD Ongkir fee per vendor (2026-12-14, menggantikan formula lama 5% x
+  // (ongkir + Rp3.000)): fee = flat tambahan (kalau ada) + 5% dari ongkir.
+  // jntcargo & ninja sengaja tidak masuk peta ini - dikecualikan dari COD
+  // Ongkir oleh keputusan bisnis (is_cod_ongkir_active=false di BE), sama
+  // seperti paxel/gosend yang memang tidak pernah COD sama sekali.
+  const CO_ONGKIR_FLAT_FEE: Record<string, number> = {
+    jne: 2000,
+    posindonesia: 4000,
+  };
+
   const getCODFee = () => {
-    // COD Ongkir (2026-12-14): Fee = 5% x (Total Ongkir + Rp3.000) -
-    // deliberately literal, not a max()/floor rule despite reading like one;
-    // confirmed explicitly by user. Basis is shippingCost (ongkir), bukan
-    // nilai barang - beda dari fee COD biasa di bawah.
+    // Basis COD Ongkir adalah shippingCost (ongkir), bukan nilai barang -
+    // beda dari fee COD biasa di bawah.
     if (formData?.paymentMethod === "cod-ongkir") {
       const shippingCost = selectedShippingOption
         ? parseInt(selectedShippingOption.price.replace(/[^\d]/g, ""))
         : 0;
-      return Math.round(0.05 * (shippingCost + 3000));
+      const vendorKey = selectedShippingOption
+        ? vendorKeyFromOptionId(selectedShippingOption.id)
+        : "";
+      const flatFee = CO_ONGKIR_FLAT_FEE[vendorKey] ?? 0;
+      return flatFee + Math.round(0.05 * shippingCost);
     }
     const itemValue = getItemValue();
     // COD fee (COD biasa): 5% of item value
@@ -1287,9 +1299,8 @@ export default function CalculationResults({
     // akun kami). Nilai COD yang ditagihkan ke penerima (dan muncul di
     // tracking/resi/laporan pengiriman) = harga final itu + markup 5% kita.
     // COD Ongkir: penerima hanya bayar ongkir + fee - TANPA nilai barang itu
-    // sendiri (lihat docs/be-fe/cod-ongkir.md di BE repo). Fee dihitung dari
-    // getCODFee(): 5% x (ongkir + Rp3.000), BUKAN dari item_value lagi
-    // (update 2026-12-14).
+    // sendiri (lihat docs/be-fe/cod-ongkir.md di BE repo). Fee per-vendor,
+    // lihat getCODFee()/CO_ONGKIR_FLAT_FEE (update 2026-12-14).
     let codValue = 0;
     if (formData.formData.paymentMethod === "cod-ongkir") {
       const shippingCost = parseInt(
