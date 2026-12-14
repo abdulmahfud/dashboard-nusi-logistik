@@ -36,6 +36,7 @@ import { cn } from "@/lib/utils";
 const GATEWAY_LABELS: Record<string, string> = {
   xendit: "Xendit",
   midtrans: "Midtrans",
+  ipaymu: "iPaymu",
 };
 
 const headCls = "h-11 text-xs font-semibold text-slate-500";
