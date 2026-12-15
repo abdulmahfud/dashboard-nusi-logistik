@@ -80,6 +80,7 @@ type DetailState =
   | (BankAccount & {
       photo_rekening_url: string;
       photo_ktp_url: string;
+      photo_selfie_ktp_url: string;
       user: {
         id: number;
         name: string;
@@ -186,13 +187,18 @@ function ListBankAccountsInner() {
   const [imageErrors, setImageErrors] = useState({
     rekening: false,
     ktp: false,
+    selfie_ktp: false,
   });
   const [imageBlobUrls, setImageBlobUrls] = useState({
     rekening: null as string | null,
     ktp: null as string | null,
+    selfie_ktp: null as string | null,
   });
 
-  const loadImageAsBlob = async (accountId: number, type: "rekening" | "ktp") => {
+  const loadImageAsBlob = async (
+    accountId: number,
+    type: "rekening" | "ktp" | "selfie_ktp"
+  ) => {
     try {
       const blobUrl = await getBankAccountFile(accountId, type);
       setImageBlobUrls((prev) => ({ ...prev, [type]: blobUrl }));
@@ -353,8 +359,8 @@ function ListBankAccountsInner() {
   const openDetail = async (account: BankAccount) => {
     setSelected(account);
     setDetailLoading(true);
-    setImageErrors({ rekening: false, ktp: false });
-    setImageBlobUrls({ rekening: null, ktp: null });
+    setImageErrors({ rekening: false, ktp: false, selfie_ktp: false });
+    setImageBlobUrls({ rekening: null, ktp: null, selfie_ktp: null });
     setDetailOpen(true);
     try {
       const res = await getBankAccountById(account.id);
@@ -979,21 +985,21 @@ function ListBankAccountsInner() {
                       Dokumen
                     </h3>
                     <div className="grid gap-6 md:grid-cols-2">
-                      {(["rekening", "ktp"] as const).map((type) => {
+                      {(["rekening", "ktp", "selfie_ktp"] as const).map((type) => {
                         const urlField =
                           type === "rekening"
                             ? detail.photo_rekening_url
-                            : detail.photo_ktp_url;
+                            : type === "ktp"
+                            ? detail.photo_ktp_url
+                            : detail.photo_selfie_ktp_url;
                         const label =
-                          type === "rekening" ? "Foto rekening" : "Foto KTP";
-                        const blob =
                           type === "rekening"
-                            ? imageBlobUrls.rekening
-                            : imageBlobUrls.ktp;
-                        const err =
-                          type === "rekening"
-                            ? imageErrors.rekening
-                            : imageErrors.ktp;
+                            ? "Foto rekening"
+                            : type === "ktp"
+                            ? "Foto KTP"
+                            : "Foto selfie dengan KTP";
+                        const blob = imageBlobUrls[type];
+                        const err = imageErrors[type];
                         return (
                           <div key={type}>
                             <p className="mb-2 flex items-center gap-1.5 text-xs text-slate-500">

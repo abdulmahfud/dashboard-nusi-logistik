@@ -30,6 +30,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import {
   AlertTriangle,
   Building2,
+  Camera,
   Copy,
   Edit,
   FileText,
@@ -124,14 +125,30 @@ type FormValues = {
   account_number: string;
 };
 
-type FileState = { photo_rekening: File | null; photo_ktp: File | null };
-type PreviewState = { photo_rekening: string | null; photo_ktp: string | null };
+type FileState = {
+  photo_rekening: File | null;
+  photo_ktp: File | null;
+  photo_selfie_ktp: File | null;
+};
+type PreviewState = {
+  photo_rekening: string | null;
+  photo_ktp: string | null;
+  photo_selfie_ktp: string | null;
+};
 
-const EMPTY_FILES: FileState = { photo_rekening: null, photo_ktp: null };
-const EMPTY_PREVIEWS: PreviewState = { photo_rekening: null, photo_ktp: null };
+const EMPTY_FILES: FileState = {
+  photo_rekening: null,
+  photo_ktp: null,
+  photo_selfie_ktp: null,
+};
+const EMPTY_PREVIEWS: PreviewState = {
+  photo_rekening: null,
+  photo_ktp: null,
+  photo_selfie_ktp: null,
+};
 
 function readFileAsPreview(
-  field: "photo_rekening" | "photo_ktp",
+  field: "photo_rekening" | "photo_ktp" | "photo_selfie_ktp",
   file: File | null,
   setFiles: React.Dispatch<React.SetStateAction<FileState>>,
   setPreviews: React.Dispatch<React.SetStateAction<PreviewState>>
@@ -261,6 +278,7 @@ const Rekening = () => {
   const [previews, setPreviews] = useState<PreviewState>(EMPTY_PREVIEWS);
   const rekeningInputRef = useRef<HTMLInputElement>(null);
   const ktpInputRef = useRef<HTMLInputElement>(null);
+  const selfieKtpInputRef = useRef<HTMLInputElement>(null);
 
   // Edit
   const [editOpen, setEditOpen] = useState(false);
@@ -275,6 +293,7 @@ const Rekening = () => {
   const [editSubmitting, setEditSubmitting] = useState(false);
   const editRekeningInputRef = useRef<HTMLInputElement>(null);
   const editKtpInputRef = useRef<HTMLInputElement>(null);
+  const editSelfieKtpInputRef = useRef<HTMLInputElement>(null);
 
   // Ajukan hapus
   const [deleteTarget, setDeleteTarget] = useState<BankAccount | null>(null);
@@ -317,13 +336,16 @@ const Rekening = () => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const removeFile = (field: "photo_rekening" | "photo_ktp") => {
+  const removeFile = (field: "photo_rekening" | "photo_ktp" | "photo_selfie_ktp") => {
     readFileAsPreview(field, null, setFiles, setPreviews);
     if (field === "photo_rekening" && rekeningInputRef.current) {
       rekeningInputRef.current.value = "";
     }
     if (field === "photo_ktp" && ktpInputRef.current) {
       ktpInputRef.current.value = "";
+    }
+    if (field === "photo_selfie_ktp" && selfieKtpInputRef.current) {
+      selfieKtpInputRef.current.value = "";
     }
   };
 
@@ -353,6 +375,10 @@ const Rekening = () => {
         toast.error("Foto KTP harus diupload");
         return false;
       }
+      if (!filesToCheck.photo_selfie_ktp) {
+        toast.error("Foto selfie dengan KTP harus diupload");
+        return false;
+      }
     }
     return true;
   };
@@ -369,6 +395,7 @@ const Rekening = () => {
         account_number: formData.account_number,
         photo_rekening: files.photo_rekening!,
         photo_ktp: files.photo_ktp!,
+        photo_selfie_ktp: files.photo_selfie_ktp!,
       };
 
       await createBankAccount(submitData);
@@ -378,6 +405,7 @@ const Rekening = () => {
       setPreviews(EMPTY_PREVIEWS);
       if (rekeningInputRef.current) rekeningInputRef.current.value = "";
       if (ktpInputRef.current) ktpInputRef.current.value = "";
+      if (selfieKtpInputRef.current) selfieKtpInputRef.current.value = "";
       fetchBankAccounts();
     } catch (error: unknown) {
       console.error("Error creating bank account:", error);
@@ -412,6 +440,7 @@ const Rekening = () => {
         account_number: editData.account_number,
         photo_rekening: editFiles.photo_rekening ?? undefined,
         photo_ktp: editFiles.photo_ktp ?? undefined,
+        photo_selfie_ktp: editFiles.photo_selfie_ktp ?? undefined,
       };
       await updateBankAccount(editTarget.id, body);
       toast.success("Rekening berhasil diubah, menunggu verifikasi ulang admin.");
@@ -632,6 +661,20 @@ const Rekening = () => {
                     icon={FileText}
                     onPick={(f) => readFileAsPreview("photo_ktp", f, setFiles, setPreviews)}
                     onRemove={() => removeFile("photo_ktp")}
+                  />
+
+                  <FileDropzone
+                    label="Foto Selfie dengan KTP"
+                    required
+                    hint="Pastikan wajah dan KTP terlihat jelas, PNG/JPG maksimal 2MB"
+                    inputId="photo_selfie_ktp"
+                    inputRef={selfieKtpInputRef}
+                    file={files.photo_selfie_ktp}
+                    preview={previews.photo_selfie_ktp}
+                    disabled={creating}
+                    icon={Camera}
+                    onPick={(f) => readFileAsPreview("photo_selfie_ktp", f, setFiles, setPreviews)}
+                    onRemove={() => removeFile("photo_selfie_ktp")}
                   />
 
                   <Button
@@ -931,6 +974,25 @@ const Rekening = () => {
                   onRemove={() => {
                     readFileAsPreview("photo_ktp", null, setEditFiles, setEditPreviews);
                     if (editKtpInputRef.current) editKtpInputRef.current.value = "";
+                  }}
+                />
+
+                <FileDropzone
+                  label="Foto Selfie dengan KTP"
+                  hint="Opsional — kosongkan jika tidak diganti"
+                  inputId="edit_photo_selfie_ktp"
+                  inputRef={editSelfieKtpInputRef}
+                  file={editFiles.photo_selfie_ktp}
+                  preview={editPreviews.photo_selfie_ktp}
+                  existingUrl={editTarget?.photo_selfie_ktp_url}
+                  disabled={editSubmitting}
+                  icon={Camera}
+                  onPick={(f) =>
+                    readFileAsPreview("photo_selfie_ktp", f, setEditFiles, setEditPreviews)
+                  }
+                  onRemove={() => {
+                    readFileAsPreview("photo_selfie_ktp", null, setEditFiles, setEditPreviews);
+                    if (editSelfieKtpInputRef.current) editSelfieKtpInputRef.current.value = "";
                   }}
                 />
               </div>

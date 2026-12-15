@@ -6,6 +6,7 @@ export interface BankAccount {
   account_number: string;
   photo_rekening: string;
   photo_ktp: string;
+  photo_selfie_ktp: string;
   status: "pending" | "approved" | "rejected";
   verified_at: string | null;
   rejected_reason: string | null;
@@ -16,6 +17,7 @@ export interface BankAccount {
   updated_at: string;
   photo_rekening_url?: string;
   photo_ktp_url?: string;
+  photo_selfie_ktp_url?: string;
   user?: {
     id: number;
     name: string;
@@ -38,6 +40,7 @@ export interface BankAccountDetailResponse {
   data: BankAccount & {
     photo_rekening_url: string;
     photo_ktp_url: string;
+    photo_selfie_ktp_url: string;
     user: {
       id: number;
       name: string;
@@ -57,6 +60,7 @@ export interface BankAccountCreateRequest {
   account_number: string;
   photo_rekening: File;
   photo_ktp: File;
+  photo_selfie_ktp: File;
 }
 
 /** PUT /admin/bank-accounts/{id} — foto opsional (re-upload, replace foto lama). */
@@ -66,6 +70,7 @@ export interface BankAccountUpdateRequest {
   account_number: string;
   photo_rekening?: File;
   photo_ktp?: File;
+  photo_selfie_ktp?: File;
 }
 
 export interface BankAccountCreateResponse {

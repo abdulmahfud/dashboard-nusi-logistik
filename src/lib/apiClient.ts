@@ -1462,6 +1462,7 @@ export const createBankAccount = async (
   formData.append("account_number", data.account_number);
   formData.append("photo_rekening", data.photo_rekening);
   formData.append("photo_ktp", data.photo_ktp);
+  formData.append("photo_selfie_ktp", data.photo_selfie_ktp);
 
   const res = await apiClient.post("/admin/bank-accounts", formData, {
     headers: {
@@ -1486,6 +1487,7 @@ export const updateBankAccount = async (
   formData.append("account_number", data.account_number);
   if (data.photo_rekening) formData.append("photo_rekening", data.photo_rekening);
   if (data.photo_ktp) formData.append("photo_ktp", data.photo_ktp);
+  if (data.photo_selfie_ktp) formData.append("photo_selfie_ktp", data.photo_selfie_ktp);
   formData.append("_method", "PUT");
 
   const res = await apiClient.post(`/admin/bank-accounts/${id}`, formData, {
@@ -1522,6 +1524,7 @@ export const getBankAccountById = async (
   data: BankAccount & {
     photo_rekening_url: string;
     photo_ktp_url: string;
+    photo_selfie_ktp_url: string;
     user: {
       id: number;
       name: string;
@@ -1590,7 +1593,7 @@ export const rejectBankAccountDeletion = async (
 
 export const getBankAccountFile = async (
   id: number,
-  type: "rekening" | "ktp"
+  type: "rekening" | "ktp" | "selfie_ktp"
 ): Promise<string> => {
   const res = await apiClient.get(`/admin/bank-accounts/${id}/file/${type}`, {
     responseType: "blob",
