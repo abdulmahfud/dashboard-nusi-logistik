@@ -53,6 +53,7 @@ const TYPE_OPTIONS = [
   { value: "withdraw", label: "Withdraw" },
   { value: "cod_income", label: "COD Income" },
   { value: "payment", label: "Pembayaran" },
+  { value: "adjustment", label: "Koreksi Saldo" },
 ] as const;
 
 const STATUS_OPTIONS = [

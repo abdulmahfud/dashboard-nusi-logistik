@@ -48,6 +48,7 @@ const TYPE_OPTIONS = [
   { value: "payment", label: "Pembayaran Order" },
   { value: "withdraw", label: "Penarikan Dana (Withdraw)" },
   { value: "cod_income", label: "Pendapatan COD" },
+  { value: "adjustment", label: "Koreksi Saldo" },
 ];
 
 const STATUS_OPTIONS = [

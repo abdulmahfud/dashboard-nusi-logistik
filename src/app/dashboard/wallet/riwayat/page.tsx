@@ -70,6 +70,7 @@ const TYPE_OPTIONS: { value: NonNullable<WalletMyTransactionsQuery["type"]>; lab
   { value: "payment", label: "Pembayaran" },
   { value: "withdraw", label: "Penarikan" },
   { value: "cod_income", label: "COD Masuk" },
+  { value: "adjustment", label: "Koreksi Saldo" },
 ];
 
 /** Filter yang sedang diterapkan ke request (bukan isi field yang masih diketik). */

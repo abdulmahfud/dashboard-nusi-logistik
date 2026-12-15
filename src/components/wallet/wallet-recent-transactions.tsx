@@ -29,6 +29,7 @@ const TYPE_LABEL: Record<string, string> = {
   payment: "Pembayaran",
   withdraw: "Penarikan",
   cod_income: "COD Masuk",
+  adjustment: "Koreksi Saldo",
 };
 
 const TYPE_PILL_CLASS = {

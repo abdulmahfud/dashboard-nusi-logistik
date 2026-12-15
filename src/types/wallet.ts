@@ -113,7 +113,7 @@ export type WalletAllTransactionsQuery = {
   amount_max?: number;
   date_from?: string;
   date_to?: string;
-  type?: "topup" | "withdraw" | "cod_income" | "payment";
+  type?: "topup" | "withdraw" | "cod_income" | "payment" | "adjustment";
   status?: "pending" | "success" | "failed";
   page?: number;
   per_page?: number;
@@ -127,7 +127,7 @@ export type WalletMyTransactionsQuery = {
   date_from?: string;
   /** YYYY-MM-DD, inklusif (sampai 23:59:59). BE membalas 422 bila lebih awal dari date_from. */
   date_to?: string;
-  type?: "topup" | "withdraw" | "cod_income" | "payment";
+  type?: "topup" | "withdraw" | "cod_income" | "payment" | "adjustment";
   status?: "pending" | "success" | "failed";
   page?: number;
   per_page?: number;

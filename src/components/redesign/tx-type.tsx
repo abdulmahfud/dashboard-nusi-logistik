@@ -13,6 +13,7 @@ const TYPE_META: Record<string, TxTypeMeta> = {
   cod_income: { icon: ArrowDownToLine, tone: "in" },
   payment: { icon: ArrowUpFromLine, tone: "out" },
   withdraw: { icon: ArrowUpFromLine, tone: "out" },
+  adjustment: { icon: ArrowUpFromLine, tone: "out" },
 };
 
 export function getTxTypeMeta(type: unknown): TxTypeMeta {
