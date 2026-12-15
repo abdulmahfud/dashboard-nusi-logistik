@@ -96,7 +96,11 @@ const transformOrderToDeliveryReport = (order: Order): DeliveryReport => {
   const courierService = getVendorLabel(order.vendor);
   const status = STATUS_MAPPING[order.status] || order.status;
   const shippingMethod: DeliveryReport["shippingMethod"] =
-    order.service_type_code === "COD" ? "COD" : "REGULER";
+    order.service_type_code === "COD"
+      ? "COD"
+      : order.service_type_code === "COD_ONGKIR"
+      ? "COD ONGKIR"
+      : "REGULER";
   const service: DeliveryReport["service"] =
     order.shipment_type === "PICKUP" ? "PICKUP" : "DROPOFF";
   const totalShipment =

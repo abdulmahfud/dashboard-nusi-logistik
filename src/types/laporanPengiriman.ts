@@ -84,7 +84,7 @@ export interface DeliveryReport {
   recipient: string;
   courierService: string;
   totalShipment: number;
-  shippingMethod: "COD" | "REGULER";
+  shippingMethod: "COD" | "COD ONGKIR" | "REGULER";
   service: "DROPOFF" | "PICKUP";
   status: string;
   vendor: string; // Add vendor field for label URL functionality
