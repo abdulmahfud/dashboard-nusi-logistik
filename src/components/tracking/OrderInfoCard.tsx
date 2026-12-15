@@ -15,7 +15,7 @@ export const OrderInfoCard: React.FC<OrderInfoCardProps> = ({ orderInfo }) => {
         <Field label="Nomor Referensi">
           <span className="font-mono text-xs">{orderInfo.reference_no}</span>
         </Field>
-        <Field label="Vendor Expedisi">
+        <Field label="Ekspedisi">
           <span className={`${chipCls} uppercase`}>{orderInfo.vendor}</span>
         </Field>
         <Field label="No. Resi (AWB)">
