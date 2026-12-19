@@ -6,6 +6,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { SectionCardsBalance } from "@/components/section-cards-balance";
 import { SectionCardsCredit } from "@/components/section-cards-credit";
 import { SectionCardsCod } from "@/components/section-cards-cod";
+import { SectionCardsCodOngkir } from "@/components/section-cards-cod-ongkir";
 import { SectionCardsReguler } from "@/components/section-cards-reguler";
 import { SectionCardsTrouble } from "@/components/section-cards-trouble";
 import { SectionCardsShipmentSummary } from "@/components/section-cards-shipment-summary";
@@ -102,6 +103,7 @@ function DashboardContent() {
                 error={ordersError}
               />
               <SectionCardsCod orders={dashboardOrders} loading={ordersLoading} />
+              <SectionCardsCodOngkir orders={dashboardOrders} loading={ordersLoading} />
               <SectionCardsReguler orders={dashboardOrders} loading={ordersLoading} />
               <SectionCardsTrouble dateRange={dateRange} />
             </div>
