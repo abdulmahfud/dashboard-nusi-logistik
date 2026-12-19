@@ -864,10 +864,12 @@ export default function RegularPackageForm({
           .filter(
             (item) =>
               item.is_active &&
+              // COD, COD Ongkir, dan non-COD semua lewat jalur yang sama,
+              // jadi masing-masing digerbangi SENDIRI oleh flag-nya sendiri
+              // (tidak ditumpuk) - vendor boleh punya COD biasa nonaktif
+              // tapi COD Ongkir tetap aktif, atau sebaliknya.
               (!isCodOrder ||
-                (isCodOngkirOrder
-                  ? item.is_cod_active && item.is_cod_ongkir_active
-                  : item.is_cod_active))
+                (isCodOngkirOrder ? item.is_cod_ongkir_active : item.is_cod_active))
           )
           .map((item) => normalizeVendorKey(item.vendor))
           .filter(
