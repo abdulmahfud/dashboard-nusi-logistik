@@ -3,6 +3,7 @@
 import {
   BookX,
   PackageMinus,
+  PackageSearch,
   PackageX,
   Receipt,
   RefreshCcwDot,
@@ -35,12 +36,19 @@ export function SectionCardsCodOngkir({
 
   return (
     <SectionCard icon={Receipt} title="Ringkasan Paket COD Ongkir">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
         <InlineStat
           icon={BookX}
           tone="blue"
           label="Belum Proses"
           value={stats.belum}
+          loading={loading}
+        />
+        <InlineStat
+          icon={PackageSearch}
+          tone="amber"
+          label="Belum di Expedisi"
+          value={stats.belum_ekspedisi}
           loading={loading}
         />
         <InlineStat

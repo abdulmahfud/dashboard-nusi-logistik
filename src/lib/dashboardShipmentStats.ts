@@ -11,6 +11,7 @@ import type { Order } from "@/types/laporanPengiriman";
 
 export type StatusKey =
   | "belum"
+  | "belum_ekspedisi"
   | "proses"
   | "kendala"
   | "sampai"
@@ -26,13 +27,16 @@ export const STATUS_META: Record<
     label: "Belum Proses",
     color: "#ef4444",
     // belum_proses (corporate/COD) + menunggu_pembayaran (personal belum
-    // bayar) + belum_di_expedisi - sama seperti kartu "Belum Proses" di
-    // laporan-pengiriman (count("Belum Proses") + count("Menunggu
-    // Pembayaran")).
-    match: (s) =>
-      s === "belum_proses" ||
-      s === "belum_di_expedisi" ||
-      s === "menunggu_pembayaran",
+    // bayar) - sama seperti kartu "Belum Proses" di laporan-pengiriman
+    // (count("Belum Proses") + count("Menunggu Pembayaran")). belum_di_expedisi
+    // dipisah sendiri (lihat "belum_ekspedisi" di bawah), bukan digabung lagi
+    // ke sini.
+    match: (s) => s === "belum_proses" || s === "menunggu_pembayaran",
+  },
+  belum_ekspedisi: {
+    label: "Belum di Expedisi",
+    color: "#f59e0b",
+    match: (s) => s === "belum_di_expedisi",
   },
   proses: {
     label: "Proses Pengiriman",

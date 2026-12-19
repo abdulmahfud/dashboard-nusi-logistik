@@ -23,9 +23,10 @@ import { STATUS_KEYS, STATUS_META, type StatusKey } from "@/lib/dashboardShipmen
 import type { Order } from "@/types/laporanPengiriman";
 
 const LINE_KEYS: StatusKey[] = [
+  "belum",
+  "belum_ekspedisi",
   "proses",
   "sampai",
-  "belum",
   "kendala",
   "retur",
   "retur_selesai",

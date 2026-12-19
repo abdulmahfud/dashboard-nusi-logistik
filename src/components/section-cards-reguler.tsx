@@ -4,6 +4,7 @@ import {
   Box,
   PackageCheck,
   PackageMinus,
+  PackageSearch,
   PackageX,
   Truck,
   Undo2,
@@ -35,12 +36,19 @@ export function SectionCardsReguler({
 
   return (
     <SectionCard icon={Box} title="Ringkasan Paket Reguler">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
         <InlineStat
           icon={Box}
           tone="slate"
           label="Paket Belum Dibayar"
           value={stats.belum}
+          loading={loading}
+        />
+        <InlineStat
+          icon={PackageSearch}
+          tone="amber"
+          label="Belum di Expedisi"
+          value={stats.belum_ekspedisi}
           loading={loading}
         />
         <InlineStat
