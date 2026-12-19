@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { format } from "date-fns";
+import { format, isSameDay, subDays } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import { CalendarIcon, X } from "lucide-react";
 import type { DateRange } from "react-day-picker";
@@ -14,6 +14,31 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+
+const DATE_RANGE_PRESETS: { label: string; range: () => DateRange }[] = [
+  {
+    label: "Hari Ini",
+    range: () => {
+      const today = new Date();
+      return { from: today, to: today };
+    },
+  },
+  {
+    label: "Kemarin",
+    range: () => {
+      const yesterday = subDays(new Date(), 1);
+      return { from: yesterday, to: yesterday };
+    },
+  },
+  {
+    label: "7 Hari Terakhir",
+    range: () => ({ from: subDays(new Date(), 6), to: new Date() }),
+  },
+  {
+    label: "30 Hari Terakhir",
+    range: () => ({ from: subDays(new Date(), 29), to: new Date() }),
+  },
+];
 
 type DateRangeFieldProps = {
   value: DateRange | undefined;
@@ -82,16 +107,43 @@ export function DateRangeField({
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start" portal={!inDialog}>
-          <Calendar
-            initialFocus
-            mode="range"
-            locale={idLocale}
-            defaultMonth={value?.from}
-            selected={value}
-            onSelect={handleSelect}
-            numberOfMonths={2}
-            disabled={{ after: new Date() }}
-          />
+          <div className="flex flex-col sm:flex-row">
+            <div className="flex shrink-0 flex-row gap-1 overflow-x-auto border-b border-slate-100 p-2 sm:flex-col sm:overflow-visible sm:border-b-0 sm:border-r sm:p-3">
+              {DATE_RANGE_PRESETS.map((preset) => {
+                const presetRange = preset.range();
+                const isActive =
+                  !!value?.from &&
+                  !!value?.to &&
+                  isSameDay(value.from, presetRange.from as Date) &&
+                  isSameDay(value.to, presetRange.to as Date);
+                return (
+                  <Button
+                    key={preset.label}
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className={cn(
+                      "justify-start whitespace-nowrap text-sm font-normal",
+                      isActive && "bg-slate-100 font-medium text-slate-900"
+                    )}
+                    onClick={() => handleSelect(preset.range())}
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </div>
+            <Calendar
+              initialFocus
+              mode="range"
+              locale={idLocale}
+              defaultMonth={value?.from}
+              selected={value}
+              onSelect={handleSelect}
+              numberOfMonths={2}
+              disabled={{ after: new Date() }}
+            />
+          </div>
         </PopoverContent>
       </Popover>
       {value?.from && (
