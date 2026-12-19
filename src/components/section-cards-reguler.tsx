@@ -51,19 +51,19 @@ export function SectionCardsReguler({
           loading={loading}
         />
         <InlineStat
-          icon={Vault}
-          tone="red"
-          label="Kendala Pengiriman"
-          value={stats.kendala}
-          loading={loading}
-        />
-        <InlineStat
           icon={PackageCheck}
           tone="green"
           label="Sampai Tujuan"
           value={stats.sampai}
           loading={loading}
         />
+        <InlineStat
+          icon={Vault}
+          tone="red"
+          label="Kendala Pengiriman"
+          value={stats.kendala}
+          loading={loading}
+        />        
         <InlineStat
           icon={PackageX}
           tone="orange"

@@ -41,15 +41,15 @@ export const STATUS_META: Record<
   },
   // Kendala & Retur dipisah (sebelumnya digabung "Retur / Kendala") supaya
   // konsisten dengan laporan-pengiriman yang menampilkan keduanya terpisah.
-  kendala: {
-    label: "Kendala Pengiriman",
-    color: "#f97316",
-    match: (s) => s === "kendala_pengiriman",
-  },
   sampai: {
     label: "Sampai Tujuan",
     color: "#10b981",
     match: (s) => s === "sampai_tujuan",
+  },
+  kendala: {
+    label: "Kendala Pengiriman",
+    color: "#f97316",
+    match: (s) => s === "kendala_pengiriman",
   },
   retur: {
     label: "Retur",
