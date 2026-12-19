@@ -2,13 +2,12 @@
 
 import {
   Box,
-  PackageCheck,
+  RefreshCcwDot,
   PackageMinus,
   PackageSearch,
-  PackageX,
   Truck,
   Undo2,
-  Vault,
+  PackageX,
 } from "lucide-react";
 import { useMemo } from "react";
 
@@ -59,14 +58,14 @@ export function SectionCardsReguler({
           loading={loading}
         />
         <InlineStat
-          icon={PackageCheck}
+          icon={RefreshCcwDot}
           tone="green"
           label="Sampai Tujuan"
           value={stats.sampai}
           loading={loading}
         />
         <InlineStat
-          icon={Vault}
+          icon={PackageX}
           tone="red"
           label="Kendala Pengiriman"
           value={stats.kendala}

@@ -56,7 +56,7 @@ export const STATUS_META: Record<
     match: (s) => s === "kendala_pengiriman",
   },
   retur: {
-    label: "Retur",
+    label: "Total Retur",
     color: "#a855f7",
     match: (s) => s === "retur",
   },
