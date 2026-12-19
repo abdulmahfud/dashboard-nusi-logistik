@@ -13,6 +13,7 @@ import {
   Hourglass,
   Info,
   Package,
+  PackageCheck,
   RefreshCw,
   Truck,
   XCircle,
@@ -61,6 +62,10 @@ const STATUS_STYLE: Record<
     icon: CheckCircle2,
   },
   Retur: { className: "bg-violet-50 text-violet-700", icon: RefreshCw },
+  "Retur Selesai": {
+    className: "bg-teal-50 text-teal-700",
+    icon: PackageCheck,
+  },
   Dibatalkan: { className: "bg-rose-50 text-rose-700", icon: XCircle },
 };
 

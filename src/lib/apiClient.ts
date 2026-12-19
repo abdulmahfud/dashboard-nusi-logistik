@@ -1032,6 +1032,7 @@ export const getOrderStatistics = async (
       kendala_pengiriman: number;
       sampai_tujuan: number;
       retur: number;
+      retur_selesai: number;
       dibatalkan: number;
     };
     regular_package_stats: {
@@ -1045,6 +1046,7 @@ export const getOrderStatistics = async (
       kendala_pengiriman: number;
       sampai_tujuan: number;
       retur: number;
+      retur_selesai: number;
       dibatalkan: number;
     };
     cod_package_stats: {
@@ -1055,6 +1057,7 @@ export const getOrderStatistics = async (
       kendala_pengiriman: number;
       sampai_tujuan: number;
       retur: number;
+      retur_selesai: number;
       dibatalkan: number;
     };
     trouble_stats: {

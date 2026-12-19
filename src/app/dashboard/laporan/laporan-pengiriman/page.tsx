@@ -39,6 +39,7 @@ import {
   Loader2,
   Package,
   Package2,
+  PackageCheck,
   RefreshCw,
   RotateCcw,
   Search,
@@ -73,6 +74,7 @@ const STATUS_OPTIONS = [
   "Kendala Pengiriman",
   "Sampai Tujuan",
   "Retur",
+  "Retur Selesai",
   "Dibatalkan",
 ];
 
@@ -124,7 +126,15 @@ const transformOrderToDeliveryReport = (order: Order): DeliveryReport => {
   };
 };
 
-type Tone = "blue" | "violet" | "green" | "orange" | "amber" | "slate" | "rose";
+type Tone =
+  | "blue"
+  | "violet"
+  | "green"
+  | "orange"
+  | "amber"
+  | "slate"
+  | "rose"
+  | "teal";
 
 const TONE_CLASS: Record<Tone, { icon: string; bar: string; badge: string }> = {
   blue: {
@@ -161,6 +171,11 @@ const TONE_CLASS: Record<Tone, { icon: string; bar: string; badge: string }> = {
     icon: "bg-rose-50 text-rose-600",
     bar: "bg-rose-500",
     badge: "bg-rose-50 text-rose-700",
+  },
+  teal: {
+    icon: "bg-teal-50 text-teal-600",
+    bar: "bg-teal-500",
+    badge: "bg-teal-50 text-teal-700",
   },
 };
 
@@ -396,6 +411,7 @@ const LaporanPengiriman = () => {
       "Kendala Pengiriman",
       "Sampai Tujuan",
       "Retur",
+      "Retur Selesai",
       "Dibatalkan",
     ].map((status) => {
       // Kartu "Belum Proses" di sini disatukan dengan "Menunggu Pembayaran"
@@ -451,6 +467,7 @@ const LaporanPengiriman = () => {
     "Kendala Pengiriman": { icon: AlertTriangle, tone: "rose" },
     "Sampai Tujuan": { icon: CheckCircle2, tone: "green" },
     Retur: { icon: RefreshCw, tone: "violet" },
+    "Retur Selesai": { icon: PackageCheck, tone: "teal" },
     Dibatalkan: { icon: XCircle, tone: "rose" },
   };
 

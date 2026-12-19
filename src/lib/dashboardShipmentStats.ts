@@ -15,6 +15,7 @@ export type StatusKey =
   | "kendala"
   | "sampai"
   | "retur"
+  | "retur_selesai"
   | "dibatalkan";
 
 export const STATUS_META: Record<
@@ -54,6 +55,11 @@ export const STATUS_META: Record<
     label: "Retur",
     color: "#a855f7",
     match: (s) => s === "retur",
+  },
+  retur_selesai: {
+    label: "Retur Selesai",
+    color: "#14b8a6",
+    match: (s) => s === "retur_selesai",
   },
   dibatalkan: {
     label: "Dibatalkan",

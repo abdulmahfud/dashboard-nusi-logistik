@@ -9,7 +9,8 @@ export type InlineStatTone =
   | "violet"
   | "orange"
   | "amber"
-  | "slate";
+  | "slate"
+  | "teal";
 
 const TONE_CLASS: Record<InlineStatTone, string> = {
   blue: "bg-blue-50 text-blue-600",
@@ -19,6 +20,7 @@ const TONE_CLASS: Record<InlineStatTone, string> = {
   orange: "bg-orange-50 text-orange-500",
   amber: "bg-amber-50 text-amber-600",
   slate: "bg-slate-100 text-slate-500",
+  teal: "bg-teal-50 text-teal-600",
 };
 
 /** Kartu mini (ikon bulat + label + nilai) untuk grid ringkasan status di dashboard. */

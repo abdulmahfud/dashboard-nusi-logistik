@@ -59,6 +59,7 @@ export type OrderStatusFilter =
   | "kendala_pengiriman"
   | "sampai_tujuan"
   | "retur"
+  | "retur_selesai"
   | "dibatalkan";
 
 export interface OrderListMeta {
@@ -105,5 +106,6 @@ export const STATUS_MAPPING: Record<string, string> = {
   kendala_pengiriman: "Kendala Pengiriman",
   sampai_tujuan: "Sampai Tujuan",
   retur: "Retur",
+  retur_selesai: "Retur Selesai",
   dibatalkan: "Dibatalkan",
 };

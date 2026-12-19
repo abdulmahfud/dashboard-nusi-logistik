@@ -28,6 +28,7 @@ const LINE_KEYS: StatusKey[] = [
   "belum",
   "kendala",
   "retur",
+  "retur_selesai",
   "dibatalkan",
 ];
 

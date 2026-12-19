@@ -6,6 +6,7 @@ import {
   PackageMinus,
   PackageX,
   Truck,
+  Undo2,
   Vault,
 } from "lucide-react";
 import { useMemo } from "react";
@@ -34,7 +35,7 @@ export function SectionCardsReguler({
 
   return (
     <SectionCard icon={Box} title="Ringkasan Paket Reguler">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
         <InlineStat
           icon={Box}
           tone="slate"
@@ -68,6 +69,13 @@ export function SectionCardsReguler({
           tone="orange"
           label="Total Retur"
           value={stats.retur}
+          loading={loading}
+        />
+        <InlineStat
+          icon={Undo2}
+          tone="teal"
+          label="Retur Selesai"
+          value={stats.retur_selesai}
           loading={loading}
         />
         <InlineStat
