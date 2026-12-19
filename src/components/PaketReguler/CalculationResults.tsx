@@ -1236,9 +1236,10 @@ export default function CalculationResults({
 
   // COD Ongkir fee per vendor (2026-12-14, menggantikan formula lama 5% x
   // (ongkir + Rp3.000)): fee = flat tambahan (kalau ada) + 5% dari ongkir.
-  // jntcargo & ninja sengaja tidak masuk peta ini - dikecualikan dari COD
-  // Ongkir oleh keputusan bisnis (is_cod_ongkir_active=false di BE), sama
-  // seperti paxel/gosend yang memang tidak pernah COD sama sekali.
+  // Vendor tanpa flat fee (termasuk jntcargo) otomatis dapat 5% murni lewat
+  // fallback `?? 0` di bawah - tidak butuh entry eksplisit. ninja &
+  // paxel/gosend dikecualikan dari COD Ongkir oleh keputusan bisnis
+  // (is_cod_ongkir_active=false di BE).
   const CO_ONGKIR_FLAT_FEE: Record<string, number> = {
     jne: 2000,
     posindonesia: 4000,
