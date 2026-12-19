@@ -320,6 +320,7 @@ export const getJntExpressShipmentCost = async ({
   destination_district,
   weight,
   is_cod,
+  serviceType,
 }: {
   origin_province: string;
   origin_regencie: string;
@@ -330,6 +331,8 @@ export const getJntExpressShipmentCost = async ({
   weight: string | number;
   /** Lihat docs/be-fe/filter-ekspedisi-cod-cek-ongkir.md §2 — opsional, kirim `true` untuk cek ongkir kiriman COD. */
   is_cod?: boolean;
+  /** `"COD_ONGKIR"` — lihat docs/be-fe/cod-ongkir.md. Wajib diteruskan apa adanya ke BE, jangan hilang di sini. */
+  serviceType?: string;
 }) => {
   // Weight sudah dalam kilogram (dikonversi dari gram di frontend)
   const requestPayload = {
@@ -341,6 +344,7 @@ export const getJntExpressShipmentCost = async ({
     destination_district,
     weight: weight.toString(),
     ...(is_cod ? { is_cod: true } : {}),
+    ...(serviceType ? { serviceType } : {}),
   };
 
   const res = await apiClient.post(
@@ -366,6 +370,7 @@ export const getPaxelShipmentCost = async ({
   length,
   width,
   height,
+  serviceType,
 }: {
   origin_province: string;
   origin_regencie: string;
@@ -380,6 +385,8 @@ export const getPaxelShipmentCost = async ({
   length?: number;
   width?: number;
   height?: number;
+  /** `"COD_ONGKIR"` — lihat docs/be-fe/cod-ongkir.md. Wajib diteruskan apa adanya ke BE, jangan hilang di sini. */
+  serviceType?: string;
 }) => {
   const requestPayload = {
     origin_province,
@@ -393,6 +400,7 @@ export const getPaxelShipmentCost = async ({
     ...(length ? { length } : {}),
     ...(width ? { width } : {}),
     ...(height ? { height } : {}),
+    ...(serviceType ? { serviceType } : {}),
   };
 
   const res = await apiClient.post(
@@ -418,6 +426,7 @@ export const getLionShipmentCost = async ({
   length,
   width,
   height,
+  serviceType,
 }: {
   origin_province: string;
   origin_regencie: string;
@@ -432,6 +441,8 @@ export const getLionShipmentCost = async ({
   length?: number;
   width?: number;
   height?: number;
+  /** `"COD_ONGKIR"` — lihat docs/be-fe/cod-ongkir.md. Wajib diteruskan apa adanya ke BE, jangan hilang di sini. */
+  serviceType?: string;
 }) => {
   // Weight sudah dalam kilogram (dikonversi dari gram di frontend)
   const requestPayload = {
@@ -446,6 +457,7 @@ export const getLionShipmentCost = async ({
     ...(length ? { length } : {}),
     ...(width ? { width } : {}),
     ...(height ? { height } : {}),
+    ...(serviceType ? { serviceType } : {}),
   };
 
   const res = await apiClient.post(
@@ -471,6 +483,7 @@ export const getSapShipmentCost = async ({
   length,
   width,
   height,
+  serviceType,
 }: {
   origin_province: string;
   origin_regencie: string;
@@ -485,6 +498,8 @@ export const getSapShipmentCost = async ({
   length?: number;
   width?: number;
   height?: number;
+  /** `"COD_ONGKIR"` — lihat docs/be-fe/cod-ongkir.md. Wajib diteruskan apa adanya ke BE, jangan hilang di sini. */
+  serviceType?: string;
 }) => {
   // Weight sudah dalam kilogram (dikonversi dari gram di frontend)
   // Pastikan format string (hilangkan trailing zero jika ada, misalnya "2.0" -> "2")
@@ -509,6 +524,7 @@ export const getSapShipmentCost = async ({
     ...(length && width && height
       ? { volumetric: `${length}x${width}x${height}` }
       : {}),
+    ...(serviceType ? { serviceType } : {}),
   };
 
   const res = await apiClient.post(
@@ -534,6 +550,7 @@ export const getPosIndonesiaShipmentCost = async ({
   length,
   width,
   height,
+  serviceType,
 }: {
   origin_province: string;
   origin_regencie: string;
@@ -548,6 +565,8 @@ export const getPosIndonesiaShipmentCost = async ({
   length?: number;
   width?: number;
   height?: number;
+  /** `"COD_ONGKIR"` — lihat docs/be-fe/cod-ongkir.md. Wajib diteruskan apa adanya ke BE, jangan hilang di sini. */
+  serviceType?: string;
 }) => {
   // Weight sudah dalam kilogram (dikonversi dari gram di frontend)
   const requestPayload = {
@@ -562,6 +581,7 @@ export const getPosIndonesiaShipmentCost = async ({
     ...(length ? { length } : {}),
     ...(width ? { width } : {}),
     ...(height ? { height } : {}),
+    ...(serviceType ? { serviceType } : {}),
   };
 
   const res = await apiClient.post(
@@ -584,6 +604,7 @@ export const getJneShipmentCost = async ({
   destination_district,
   weight,
   is_cod,
+  serviceType,
 }: {
   origin_province: string;
   origin_regencie: string;
@@ -594,6 +615,8 @@ export const getJneShipmentCost = async ({
   weight: string | number;
   /** Lihat docs/be-fe/filter-ekspedisi-cod-cek-ongkir.md §2 — opsional, kirim `true` untuk cek ongkir kiriman COD. */
   is_cod?: boolean;
+  /** `"COD_ONGKIR"` — lihat docs/be-fe/cod-ongkir.md. Wajib diteruskan apa adanya ke BE, jangan hilang di sini. */
+  serviceType?: string;
 }) => {
   // Weight sudah dalam kilogram (dikonversi dari gram di frontend)
   const requestPayload = {
@@ -605,6 +628,7 @@ export const getJneShipmentCost = async ({
     destination_district,
     weight: weight.toString(),
     ...(is_cod ? { is_cod: true } : {}),
+    ...(serviceType ? { serviceType } : {}),
   };
 
   const res = await apiClient.post(
@@ -627,6 +651,7 @@ export const getIdexpressShipmentCost = async ({
   destination_district,
   weight,
   is_cod,
+  serviceType,
 }: {
   origin_province: string;
   origin_regencie: string;
@@ -637,6 +662,8 @@ export const getIdexpressShipmentCost = async ({
   weight: string | number;
   /** Lihat docs/be-fe/filter-ekspedisi-cod-cek-ongkir.md §2 — opsional, kirim `true` untuk cek ongkir kiriman COD. */
   is_cod?: boolean;
+  /** `"COD_ONGKIR"` — lihat docs/be-fe/cod-ongkir.md. Wajib diteruskan apa adanya ke BE, jangan hilang di sini. */
+  serviceType?: string;
 }) => {
   // Weight sudah dalam kilogram (dikonversi dari gram di frontend)
   const requestPayload = {
@@ -648,6 +675,7 @@ export const getIdexpressShipmentCost = async ({
     destination_district,
     weight: weight.toString(),
     ...(is_cod ? { is_cod: true } : {}),
+    ...(serviceType ? { serviceType } : {}),
   };
 
   const res = await apiClient.post(
@@ -670,6 +698,7 @@ export const getAnterajaShipmentCost = async ({
   destination_district,
   weight,
   is_cod,
+  serviceType,
 }: {
   origin_province: string;
   origin_regencie: string;
@@ -680,6 +709,8 @@ export const getAnterajaShipmentCost = async ({
   weight: string | number;
   /** Lihat docs/be-fe/filter-ekspedisi-cod-cek-ongkir.md §2 — opsional, kirim `true` untuk cek ongkir kiriman COD. */
   is_cod?: boolean;
+  /** `"COD_ONGKIR"` — lihat docs/be-fe/cod-ongkir.md. Wajib diteruskan apa adanya ke BE, jangan hilang di sini. */
+  serviceType?: string;
 }) => {
   // Weight sudah dalam kilogram (dikonversi dari gram di frontend)
   const requestPayload = {
@@ -691,6 +722,7 @@ export const getAnterajaShipmentCost = async ({
     destination_district,
     weight: weight.toString(),
     ...(is_cod ? { is_cod: true } : {}),
+    ...(serviceType ? { serviceType } : {}),
   };
 
   const res = await apiClient.post(
@@ -713,6 +745,7 @@ export const getNinjaShipmentCost = async ({
   destination_district,
   weight,
   is_cod,
+  serviceType,
 }: {
   origin_province: string;
   origin_regencie: string;
@@ -723,6 +756,8 @@ export const getNinjaShipmentCost = async ({
   weight: string | number;
   /** Lihat docs/be-fe/filter-ekspedisi-cod-cek-ongkir.md §2 — opsional, kirim `true` untuk cek ongkir kiriman COD. */
   is_cod?: boolean;
+  /** `"COD_ONGKIR"` — lihat docs/be-fe/cod-ongkir.md. Wajib diteruskan apa adanya ke BE, jangan hilang di sini. */
+  serviceType?: string;
 }) => {
   // Weight sudah dalam kilogram (dikonversi dari gram di frontend)
   const requestPayload = {
@@ -734,6 +769,7 @@ export const getNinjaShipmentCost = async ({
     destination_district,
     weight: weight.toString(),
     ...(is_cod ? { is_cod: true } : {}),
+    ...(serviceType ? { serviceType } : {}),
   };
 
   const res = await apiClient.post(
@@ -756,6 +792,7 @@ export const getJntCargoShipmentCost = async ({
   destination_district,
   weight,
   is_cod,
+  serviceType,
 }: {
   origin_province: string;
   origin_regencie: string;
@@ -766,6 +803,8 @@ export const getJntCargoShipmentCost = async ({
   weight: string | number;
   /** Lihat docs/be-fe/filter-ekspedisi-cod-cek-ongkir.md §2 — opsional, kirim `true` untuk cek ongkir kiriman COD. */
   is_cod?: boolean;
+  /** `"COD_ONGKIR"` — lihat docs/be-fe/cod-ongkir.md. Wajib diteruskan apa adanya ke BE, jangan hilang di sini. */
+  serviceType?: string;
 }) => {
   // Weight sudah dalam kilogram (dikonversi dari gram di frontend)
   const requestPayload = {
@@ -777,6 +816,7 @@ export const getJntCargoShipmentCost = async ({
     destination_district,
     weight: weight.toString(),
     ...(is_cod ? { is_cod: true } : {}),
+    ...(serviceType ? { serviceType } : {}),
   };
 
   const res = await apiClient.post(
