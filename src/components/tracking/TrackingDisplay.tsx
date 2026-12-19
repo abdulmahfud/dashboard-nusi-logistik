@@ -50,7 +50,33 @@ export const TrackingDisplay: React.FC<TrackingDisplayProps> = ({ result }) => {
 
   const isCod = safeOrderInfo.cod_value > 0;
   const isCodOngkir = safeOrderInfo.service_code === "COD_ONGKIR";
-  const codFee = isCod ? Math.round(safeOrderInfo.item_value * 0.05) : 0;
+
+  // Fee COD Ongkir basisnya ONGKIR (bukan item_value seperti COD biasa) -
+  // lihat docs/be-fe/cod-ongkir.md (update 2026-12-14/19): fee = flat
+  // tambahan per vendor (kalau ada) + 5% dari ongkir. cod_value = ongkir
+  // (sudah termasuk asuransi kalau dipilih) + fee, jadi ongkir di-reverse
+  // dari cod_value: ongkir = (cod_value - flatFee) / 1.05.
+  const COD_ONGKIR_FLAT_FEE: Record<string, number> = {
+    JNE: 2000,
+    POSINDONESIA: 4000,
+  };
+  const codOngkirFlatFee =
+    COD_ONGKIR_FLAT_FEE[safeOrderInfo.vendor.toUpperCase()] ?? 0;
+  const codOngkirShippingCost = isCodOngkir
+    ? Math.max(
+        0,
+        Math.round((safeOrderInfo.cod_value - codOngkirFlatFee) / 1.05)
+      )
+    : 0;
+  const codOngkirFee = isCodOngkir
+    ? Math.max(0, safeOrderInfo.cod_value - codOngkirShippingCost)
+    : 0;
+
+  const codFee = isCod
+    ? isCodOngkir
+      ? codOngkirFee
+      : Math.round(safeOrderInfo.item_value * 0.05)
+    : 0;
   // "Nilai Barang" di kartu Informasi Pengiriman: komponen nilai barang yang
   // ditagihkan ke penerima lewat COD (item_value + fee COD 5%) - untuk
   // varian COD Ongkir, nilai barang itu sendiri TIDAK ditagihkan ke
@@ -60,13 +86,17 @@ export const TrackingDisplay: React.FC<TrackingDisplayProps> = ({ result }) => {
       ? codFee
       : safeOrderInfo.item_value + codFee
     : 0;
-  // Biaya Pengiriman murni (ongkir saja), dihitung sebagai sisa dari
+  // Biaya Pengiriman murni (ongkir saja). Untuk COD Ongkir, ongkir sudah
+  // di-reverse langsung dari cod_value di atas (sudah termasuk asuransi,
+  // tidak perlu dikurangi lagi). Untuk COD biasa, dihitung sebagai sisa dari
   // cod_value - bukan field shipping_cost mentah dari vendor, karena field
   // itu kadang sudah digabung dengan komponen lain (mis. shippingcost JNE
   // untuk AWB 0678242600000177 = Rp15.020, padahal ongkir aslinya cuma
   // Rp10.000 - vendor menggabungkannya dengan insuranceamount mereka).
   const codShippingCost = isCod
-    ? Math.max(0, safeOrderInfo.cod_value - codGoodsValue - insuranceCost)
+    ? isCodOngkir
+      ? codOngkirShippingCost
+      : Math.max(0, safeOrderInfo.cod_value - codGoodsValue - insuranceCost)
     : (shipmentFromApi?.shipping_cost ?? null);
 
   const safeShipment = {
