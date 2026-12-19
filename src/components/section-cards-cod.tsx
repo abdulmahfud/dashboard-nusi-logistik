@@ -73,14 +73,14 @@ export function SectionCardsCod({
         <InlineStat
           icon={PackageX}
           tone="orange"
-          label="Total Retur"
+          label="Retur"
           value={stats.retur}
           loading={loading}
         />
         <InlineStat
           icon={Undo2}
           tone="teal"
-          label="Retur Selesai"
+          label="Total Retur Selesai"
           value={stats.retur_selesai}
           loading={loading}
         />
