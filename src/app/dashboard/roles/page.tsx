@@ -205,13 +205,15 @@ export default function RolesPage() {
               </Button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button
-                onClick={() => router.push("/dashboard/roles/create")}
-                className="h-11 gap-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
-              >
-                <Plus className="h-4 w-4" aria-hidden />
-                Tambah Role
-              </Button>
+              {hasPermission("roles.store") && (
+                <Button
+                  onClick={() => router.push("/dashboard/roles/create")}
+                  className="h-11 gap-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                >
+                  <Plus className="h-4 w-4" aria-hidden />
+                  Tambah Role
+                </Button>
+              )}
               <Button
                 variant="outline"
                 onClick={() => fetchRoles(currentPage, search, perPage)}
@@ -319,19 +321,21 @@ export default function RolesPage() {
                           </TableCell>
                           <TableCell className="py-4">
                             <div className="flex justify-center gap-2">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                  router.push(
-                                    `/dashboard/roles/${role.id}/edit`
-                                  )
-                                }
-                                className={`${actionBtn} text-slate-700 hover:bg-slate-50`}
-                              >
-                                <Edit className="h-4 w-4" aria-hidden />
-                                Edit
-                              </Button>
+                              {hasPermission("roles.update") && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() =>
+                                    router.push(
+                                      `/dashboard/roles/${role.id}/edit`
+                                    )
+                                  }
+                                  className={`${actionBtn} text-slate-700 hover:bg-slate-50`}
+                                >
+                                  <Edit className="h-4 w-4" aria-hidden />
+                                  Edit
+                                </Button>
+                              )}
                               <Button
                                 variant="outline"
                                 size="sm"
