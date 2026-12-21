@@ -27,6 +27,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   RefreshCw,
   Plus,
@@ -37,11 +45,15 @@ import {
   Users,
   Loader2,
   Download,
+  SlidersHorizontal,
 } from "lucide-react";
 import ExportUsersDialog from "@/components/Data/ExportUsersDialog";
 import { toast } from "sonner";
-import { getUsers, deleteUser } from "@/lib/apiClient";
+import { getUsers, deleteUser, getAllRoles } from "@/lib/apiClient";
 import { User } from "@/types/users";
+import { SimpleRole } from "@/types/roles";
+
+const ALL_VALUE = "__all__";
 
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
@@ -74,6 +86,15 @@ export default function UsersPage() {
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
 
+  const [roleFilter, setRoleFilter] = useState(ALL_VALUE);
+  const [accountTypeFilter, setAccountTypeFilter] = useState(ALL_VALUE);
+  const [statusFilter, setStatusFilter] = useState(ALL_VALUE);
+  const [roleOptions, setRoleOptions] = useState<SimpleRole[]>([]);
+  const hasFilter =
+    roleFilter !== ALL_VALUE ||
+    accountTypeFilter !== ALL_VALUE ||
+    statusFilter !== ALL_VALUE;
+
   const { hasPermission, loading: authLoading } = useAuth();
   const router = useRouter();
   // BE: Route::apiResource('/users', ...)->middleware('permission:users.index|users.store|users.update')
@@ -101,6 +122,15 @@ export default function UsersPage() {
         search: searchQuery || undefined,
         page,
         per_page: perPageOverride,
+        role: roleFilter !== ALL_VALUE ? roleFilter : undefined,
+        account_type:
+          accountTypeFilter !== ALL_VALUE
+            ? (accountTypeFilter as "personal" | "corporate")
+            : undefined,
+        status:
+          statusFilter !== ALL_VALUE
+            ? (statusFilter as "verified" | "unverified")
+            : undefined,
       });
       setData(response.data.data);
       setCurrentPage(response.data.current_page);
@@ -117,7 +147,15 @@ export default function UsersPage() {
   useEffect(() => {
     fetchUsers(currentPage, search, perPage);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage, perPage]);
+  }, [currentPage, perPage, roleFilter, accountTypeFilter, statusFilter]);
+
+  useEffect(() => {
+    // Opsional - role custom (finance/sales/dll) belum tentu punya
+    // permission roles.index, jadi biarkan dropdown kosong kalau gagal.
+    getAllRoles()
+      .then((res) => setRoleOptions(res.data))
+      .catch(() => setRoleOptions([]));
+  }, []);
 
   const handleSearch = () => {
     setCurrentPage(1);
@@ -126,6 +164,13 @@ export default function UsersPage() {
 
   const handlePerPageChange = (next: number) => {
     setPerPage(next);
+    setCurrentPage(1);
+  };
+
+  const handleResetFilter = () => {
+    setRoleFilter(ALL_VALUE);
+    setAccountTypeFilter(ALL_VALUE);
+    setStatusFilter(ALL_VALUE);
     setCurrentPage(1);
   };
 
@@ -239,6 +284,78 @@ export default function UsersPage() {
                   Export
                 </Button>
               )}
+            </div>
+          </div>
+
+          {/* Filter */}
+          <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-slate-700">
+                  Filter Role
+                </Label>
+                <Select value={roleFilter} onValueChange={setRoleFilter}>
+                  <SelectTrigger className="h-11 rounded-lg border-slate-200 bg-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL_VALUE}>Semua Role</SelectItem>
+                    {roleOptions.map((role) => (
+                      <SelectItem key={role.id} value={role.name}>
+                        {role.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-slate-700">
+                  Filter Tipe User
+                </Label>
+                <Select
+                  value={accountTypeFilter}
+                  onValueChange={setAccountTypeFilter}
+                >
+                  <SelectTrigger className="h-11 rounded-lg border-slate-200 bg-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL_VALUE}>Semua Tipe</SelectItem>
+                    <SelectItem value="personal">Personal</SelectItem>
+                    <SelectItem value="corporate">Corporate</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-slate-700">
+                  Filter Status
+                </Label>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="h-11 rounded-lg border-slate-200 bg-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL_VALUE}>Semua Status</SelectItem>
+                    <SelectItem value="verified">Verified</SelectItem>
+                    <SelectItem value="unverified">Unverified</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex items-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!hasFilter}
+                  onClick={handleResetFilter}
+                  className="h-11 w-full gap-2 rounded-lg border-slate-200"
+                >
+                  <SlidersHorizontal className="h-4 w-4" aria-hidden />
+                  Reset Filter
+                </Button>
+              </div>
             </div>
           </div>
 

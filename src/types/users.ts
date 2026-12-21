@@ -22,6 +22,10 @@ export type GetUsersQueryParams = {
   per_page?: number;
   /** account_type=corporate AND corporate_approved_at IS NULL - antrean pendaftaran perusahaan. */
   pending_corporate?: boolean;
+  /** Filter tipe akun. */
+  account_type?: "personal" | "corporate";
+  /** Filter berdasar email_verified_at (verified = IS NOT NULL). */
+  status?: "verified" | "unverified";
 };
 
 export interface User {

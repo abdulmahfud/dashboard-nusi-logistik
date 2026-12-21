@@ -1324,6 +1324,8 @@ export const getUsers = async (
     q.role_name = params.role_name;
   if (params.per_page != null) q.per_page = params.per_page;
   if (params.pending_corporate) q.pending_corporate = 1;
+  if (params.account_type != null) q.account_type = params.account_type;
+  if (params.status != null) q.status = params.status;
 
   const res = await apiClient.get("/admin/users", { params: q });
   return res.data;
