@@ -80,7 +80,11 @@ export const ShipmentInfoCard: React.FC<ShipmentInfoCardProps> = ({
           {formatCurrency(shipment.shipping_cost)}
         </Field>
         {shipment.cod_goods_value > 0 && (
-          <Field label="Nilai Barang">
+          // COD Ongkir tidak menagih nilai barang ke penerima - cod_goods_value
+          // untuk varian ini sebenarnya berisi fee COD Ongkir, bukan nilai
+          // barang (lihat TrackingDisplay.tsx), jadi labelnya harus beda juga
+          // supaya tidak menyesatkan (seolah barangnya cuma bernilai segitu).
+          <Field label={paymentMethod === "COD_ONGKIR" ? "Fee COD Ongkir" : "Nilai Barang"}>
             {formatCurrency(shipment.cod_goods_value)}
           </Field>
         )}
