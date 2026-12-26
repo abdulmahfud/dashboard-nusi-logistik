@@ -116,6 +116,7 @@ import type {
 } from "@/types/expeditionGroup";
 import type { SupportTicketPatchBody } from "@/types/supportTicket";
 import type { PackageClaimUpdateBody } from "@/types/packageClaim";
+import type { ReturConfirmationsListResponse, ReturConfirmationDetailResponse } from "@/types/returConfirmation";
 import type {
   NotificationDetailResponse,
   NotificationsListResponse,
@@ -2498,6 +2499,53 @@ export const createPackageClaimReply = async (
   formData: FormData
 ): Promise<unknown> => {
   const res = await apiClient.post(`/admin/claims/${id}/replies`, formData);
+  return res.data;
+};
+
+/** GET /admin/retur-confirmations — retur-confirmations.view (user: punya sendiri; .manage: semua + filter) */
+export const getReturConfirmations = async (params?: {
+  status?: string;
+  vendor?: string;
+  trigger_type?: string;
+  per_page?: number;
+  page?: number;
+}): Promise<ReturConfirmationsListResponse> => {
+  const res = await apiClient.get("/admin/retur-confirmations", { params });
+  return res.data;
+};
+
+/** GET /admin/retur-confirmations/:id */
+export const getReturConfirmation = async (
+  id: number | string
+): Promise<ReturConfirmationDetailResponse> => {
+  const res = await apiClient.get(`/admin/retur-confirmations/${id}`);
+  return res.data;
+};
+
+/** POST /admin/retur-confirmations — retur-confirmations.manage, buka tiket manual (berat tidak sesuai) */
+export const createReturConfirmation = async (body: {
+  order_id: number;
+  notes: string;
+}): Promise<ReturConfirmationDetailResponse> => {
+  const res = await apiClient.post("/admin/retur-confirmations", body);
+  return res.data;
+};
+
+/** POST /admin/retur-confirmations/:id/decide — pemilik tiket atau staff */
+export const decideReturConfirmation = async (
+  id: number | string,
+  decision: "retur" | "lanjut"
+): Promise<ReturConfirmationDetailResponse> => {
+  const res = await apiClient.post(`/admin/retur-confirmations/${id}/decide`, { decision });
+  return res.data;
+};
+
+/** POST /admin/retur-confirmations/:id/replies */
+export const replyReturConfirmation = async (
+  id: number | string,
+  message: string
+): Promise<ReturConfirmationDetailResponse> => {
+  const res = await apiClient.post(`/admin/retur-confirmations/${id}/replies`, { message });
   return res.data;
 };
 

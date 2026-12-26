@@ -28,6 +28,7 @@ import {
   Tag,
   Activity,
   CreditCard,
+  Undo2,
   Download,
   Layers,
   Newspaper,
@@ -92,6 +93,22 @@ export const sidebarData = {
       permission: "claims.view",
       // Disembunyikan untuk staff (claims.manage) - staff pakai "Klaim Masuk".
       excludeIfPermission: "claims.manage",
+    },
+    {
+      title: "Konfirmasi Retur Masuk",
+      url: "/dashboard/paket/konfirmasi-retur-masuk",
+      icon: Undo2,
+      matchPrefix: true,
+      permission: "retur-confirmations.manage",
+    },
+    {
+      title: "Konfirmasi Retur",
+      url: "/dashboard/paket/konfirmasi-retur",
+      icon: Undo2,
+      matchPrefix: true,
+      permission: "retur-confirmations.view",
+      // Disembunyikan untuk staff (retur-confirmations.manage) - staff pakai "Konfirmasi Retur Masuk".
+      excludeIfPermission: "retur-confirmations.manage",
     },
     {
       title: "Tiket Bantuan",
