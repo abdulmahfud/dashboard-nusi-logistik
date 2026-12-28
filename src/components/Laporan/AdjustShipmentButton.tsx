@@ -113,6 +113,10 @@ export function AdjustShipmentButton({
         toast.error("Berat/panjang/lebar/tinggi harus angka lebih besar dari 0.");
         return;
       }
+      // Hanya kirim field yang nilainya benar-benar berubah dari saat ini -
+      // supaya audit log (OrderAdjustment) tidak mencatat "koreksi" semu utk
+      // field yang sebenarnya tidak disentuh admin.
+      if (current[field] !== null && num === current[field]) continue;
       body[field] = num;
     }
 

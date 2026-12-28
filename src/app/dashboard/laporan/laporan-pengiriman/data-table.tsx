@@ -42,6 +42,13 @@ export function DataTable<TData extends DeliveryReport, TValue>({
   const table = useReactTable({
     data,
     columns,
+    // Row id = orderId (bukan index posisi default react-table) - tombol
+    // aksi per baris (mis. AdjustShipmentButton) punya state lokal sendiri
+    // yang hanya diinisialisasi sekali saat mount; tanpa ini, filter/sort
+    // yang mengubah urutan data bisa membuat React reuse instance komponen
+    // di posisi yang sama untuk order yang berbeda, membawa state (nilai
+    // pre-fill, badge "Disesuaikan") milik order lama.
+    getRowId: (row) => String(row.orderId),
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     state: { pagination },
