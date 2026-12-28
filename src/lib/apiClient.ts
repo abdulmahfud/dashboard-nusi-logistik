@@ -2305,14 +2305,20 @@ export const getWalletUsers = async (
   return res.data;
 };
 
-/** Koreksi saldo manual (kredit/debit) — POST /admin/wallet/users/:id/adjust, permission: wallet.adjust */
+/**
+ * Koreksi saldo manual (kredit/debit) — POST /admin/wallet/users/:id/adjust, permission: wallet.adjust.
+ * Retry otomatis (axios-retry, lihat bawah file ini) dimatikan khusus utk
+ * panggilan ini — request finansial non-idempoten (tiap retry menambah/
+ * mengurangi saldo lagi), beda dari GET lain yang aman di-retry berkali-kali.
+ */
 export const adjustWalletBalance = async (
   userId: number | string,
   body: WalletAdjustBody
 ): Promise<WalletAdjustResponse> => {
   const res = await apiClient.post<WalletAdjustResponse>(
     `/admin/wallet/users/${userId}/adjust`,
-    body
+    body,
+    { "axios-retry": { retries: 0 } }
   );
   return res.data;
 };
