@@ -124,6 +124,11 @@ const transformOrderToDeliveryReport = (order: Order): DeliveryReport => {
     vendor: order.vendor,
     hasAwb: Boolean(order.awb_no),
     statusNote: order.status_note ?? null,
+    weight: order.weight ?? null,
+    length: order.length ?? null,
+    width: order.width ?? null,
+    height: order.height ?? null,
+    isShipmentAdjusted: Boolean(order.is_shipment_adjusted),
   };
 };
 

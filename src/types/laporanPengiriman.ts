@@ -48,6 +48,50 @@ export interface Order {
   payment_amount?: number | null;
   /** Alasan singkat perubahan status terakhir (mis. kenapa auto-"dibatalkan" setelah retry ke vendor habis). `null`/tidak ada = tidak ada catatan. */
   status_note?: string | null;
+  /** Berat/dimensi efektif (override hasil Adjust Pengiriman kalau ada, fallback ke request_payload.detail - sudah di-resolve BE, lihat docs/be-fe/adjust-pengiriman.md). */
+  weight?: number | null;
+  length?: number | null;
+  width?: number | null;
+  height?: number | null;
+  /** true kalau berat/dimensi order ini pernah dikoreksi manual lewat Adjust Pengiriman. */
+  is_shipment_adjusted?: boolean;
+}
+
+/** Body POST /admin/orders/{order}/adjust-shipment (permission orders.adjust-shipment). Minimal salah satu dari 4 field berat/dimensi harus diisi. */
+export interface AdjustShipmentBody {
+  weight?: number;
+  length?: number;
+  width?: number;
+  height?: number;
+  reason: string;
+}
+
+export interface AdjustShipmentResponse {
+  success?: boolean;
+  message?: string;
+  data?: {
+    order: {
+      id: number;
+      weight: number | null;
+      length: number | null;
+      width: number | null;
+      height: number | null;
+    };
+    adjustment: {
+      id: number;
+      old_weight: number | null;
+      old_length: number | null;
+      old_width: number | null;
+      old_height: number | null;
+      new_weight: number | null;
+      new_length: number | null;
+      new_width: number | null;
+      new_height: number | null;
+      reason: string;
+      admin_id: number | null;
+      created_at: string | null;
+    };
+  };
 }
 
 /** Nilai `status` yang valid untuk filter GET /admin/list-orders (selain itu 422). */
@@ -95,6 +139,11 @@ export interface DeliveryReport {
   hasAwb: boolean;
   /** Alasan singkat perubahan status terakhir (mis. kenapa auto-"dibatalkan" setelah retry ke vendor habis). */
   statusNote?: string | null;
+  weight: number | null;
+  length: number | null;
+  width: number | null;
+  height: number | null;
+  isShipmentAdjusted: boolean;
 }
 
 // Status mapping

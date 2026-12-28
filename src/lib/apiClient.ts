@@ -24,6 +24,8 @@ import type {
   Order,
   OrderListResponse,
   OrderStatusFilter,
+  AdjustShipmentBody,
+  AdjustShipmentResponse,
 } from "@/types/laporanPengiriman";
 import type {
   PaymentAllQuery,
@@ -1664,6 +1666,25 @@ export const getLabelUrl = async (
   const res = await apiClient.post("/admin/get-label-url", {
     awb_no: awbNo,
   });
+  return res.data;
+};
+
+/**
+ * Koreksi manual berat/dimensi order (fitur Adjust Pengiriman) -
+ * POST /admin/orders/:id/adjust-shipment, permission: orders.adjust-shipment.
+ * Retry otomatis dimatikan khusus utk panggilan ini, sama alasan dengan
+ * adjustWalletBalance - mutasi data bernomor dengan audit log, bukan GET
+ * yang aman di-retry berkali-kali.
+ */
+export const adjustOrderShipment = async (
+  orderId: number | string,
+  body: AdjustShipmentBody
+): Promise<AdjustShipmentResponse> => {
+  const res = await apiClient.post<AdjustShipmentResponse>(
+    `/admin/orders/${orderId}/adjust-shipment`,
+    body,
+    { "axios-retry": { retries: 0 } }
+  );
   return res.data;
 };
 

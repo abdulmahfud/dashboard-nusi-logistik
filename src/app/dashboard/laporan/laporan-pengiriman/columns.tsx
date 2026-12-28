@@ -3,6 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { DeliveryReport } from "@/types/laporanPengiriman";
 import { PrintLabelButton } from "@/components/Laporan/PrintLabelButton";
+import { AdjustShipmentButton } from "@/components/Laporan/AdjustShipmentButton";
 import { Button } from "@/components/ui/button";
 import {
   AlertTriangle,
@@ -180,17 +181,32 @@ export const columns: ColumnDef<DeliveryReport>[] = [
     cell: ({ row }) => {
       const order = row.original;
 
+      const adjustButton = (
+        <AdjustShipmentButton
+          orderId={order.orderId}
+          weight={order.weight}
+          length={order.length}
+          width={order.width}
+          height={order.height}
+          isShipmentAdjusted={order.isShipmentAdjusted}
+          className="h-8 gap-1.5 rounded-lg text-xs"
+        />
+      );
+
       if (!order.hasAwb) {
         return (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled
-            className="h-8 gap-1.5 rounded-lg text-xs"
-          >
-            <Clock className="h-3.5 w-3.5" />
-            Belum Tersedia
-          </Button>
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled
+              className="h-8 gap-1.5 rounded-lg text-xs"
+            >
+              <Clock className="h-3.5 w-3.5" />
+              Belum Tersedia
+            </Button>
+            {adjustButton}
+          </div>
         );
       }
 
@@ -213,6 +229,7 @@ export const columns: ColumnDef<DeliveryReport>[] = [
             shipmentNo={order.shipmentNo}
             className="h-8 gap-1.5 rounded-lg text-xs"
           />
+          {adjustButton}
         </div>
       );
     },
