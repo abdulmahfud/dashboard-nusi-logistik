@@ -97,6 +97,8 @@ import type {
   WalletUsersQuery,
   WalletUsersResponse,
   WalletUsersSummaryResponse,
+  WalletAdjustBody,
+  WalletAdjustResponse,
 } from "@/types/wallet";
 import type {
   ExpeditionVendorSettingsListResponse,
@@ -2300,6 +2302,18 @@ export const getWalletUsers = async (
   const res = await apiClient.get<WalletUsersResponse>("/admin/wallet/users", {
     params,
   });
+  return res.data;
+};
+
+/** Koreksi saldo manual (kredit/debit) — POST /admin/wallet/users/:id/adjust, permission: wallet.adjust */
+export const adjustWalletBalance = async (
+  userId: number | string,
+  body: WalletAdjustBody
+): Promise<WalletAdjustResponse> => {
+  const res = await apiClient.post<WalletAdjustResponse>(
+    `/admin/wallet/users/${userId}/adjust`,
+    body
+  );
   return res.data;
 };
 

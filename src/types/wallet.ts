@@ -162,6 +162,22 @@ export interface WalletUsersResponse {
   data?: LaravelPaginator<WalletUserItem>;
 }
 
+/** Body POST /admin/wallet/users/:id/adjust — wallet.adjust (superadmin/admin saja). */
+export type WalletAdjustBody = {
+  direction: "credit" | "debit";
+  amount: number;
+  description: string;
+};
+
+export interface WalletAdjustResponse {
+  success?: boolean;
+  message?: string;
+  data?: {
+    balance: number;
+    transaction: WalletTransactionItem;
+  };
+}
+
 /** GET /admin/wallet/users/summary — ringkasan global saldo semua user. */
 export interface WalletUsersSummaryData {
   period: { month: string };

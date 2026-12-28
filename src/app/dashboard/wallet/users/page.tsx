@@ -12,6 +12,7 @@ import { SectionCard } from "@/components/redesign/section-card";
 import { StatCard } from "@/components/redesign/stat-card";
 import { AccessDeniedCard } from "@/components/wallet/access-denied-card";
 import { WalletTransactionTable } from "@/components/wallet/wallet-transaction-table";
+import { AdjustWalletDialog } from "@/components/wallet/adjust-wallet-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -53,6 +54,7 @@ import {
   AlertCircle,
   ArrowDownToLine,
   ArrowUpFromLine,
+  Banknote,
   Download,
   Filter,
   History,
@@ -97,7 +99,9 @@ export default function WalletUsersPage() {
   const router = useRouter();
   const canView = hasPermission("wallet.users.view");
   const canExport = hasPermission("exports.wallet-transactions");
+  const canAdjust = hasPermission("wallet.adjust");
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const [adjustUser, setAdjustUser] = useState<WalletUserItem | null>(null);
 
   // Ringkasan global
   const [summary, setSummary] = useState<WalletUsersSummaryData | null>(null);
@@ -633,6 +637,18 @@ export default function WalletUsersPage() {
                                 <History className="h-3.5 w-3.5" aria-hidden />
                                 Lihat Riwayat
                               </Button>
+                              {canAdjust && (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setAdjustUser(row)}
+                                  className="h-8 gap-1.5 rounded-lg border-slate-200 text-emerald-700 hover:bg-emerald-50"
+                                >
+                                  <Banknote className="h-3.5 w-3.5" aria-hidden />
+                                  Adjust Saldo
+                                </Button>
+                              )}
                               {canExport && (
                                 <Button
                                   type="button"
@@ -741,6 +757,24 @@ export default function WalletUsersPage() {
             )}
           </DialogContent>
         </Dialog>
+
+        <AdjustWalletDialog
+          user={adjustUser}
+          open={adjustUser !== null}
+          onOpenChange={(open) => {
+            if (!open) setAdjustUser(null);
+          }}
+          onAdjusted={(userId, newBalance) => {
+            setRows((prev) =>
+              prev.map((r) => (r.id === userId ? { ...r, balance: newBalance } : r))
+            );
+            if (detailUser?.id === userId) {
+              setDetailUser({ ...detailUser, balance: newBalance });
+              void loadDetail({ ...detailUser, balance: newBalance }, detailPage);
+            }
+            void loadSummary();
+          }}
+        />
       </SidebarInset>
     </SidebarProvider>
   );
