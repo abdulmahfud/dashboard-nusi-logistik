@@ -45,7 +45,7 @@ export function WalletTransactionTable({
         </TableHeader>
         <TableBody>
           {rows.map((row, idx) => {
-            const { tone } = getTxTypeMeta(row.type);
+            const { tone } = getTxTypeMeta(row.type, row);
             const dt = formatDateTimeId(row.created_at);
             const description =
               typeof row.description === "string" && row.description
@@ -100,7 +100,7 @@ export function WalletTransactionTable({
 
                 <TableCell className="min-w-[240px] max-w-[340px] py-4">
                   <div className="flex items-center gap-3">
-                    <TxIconCircle type={row.type} />
+                    <TxIconCircle type={row.type} hint={row} />
                     <div className="min-w-0">
                       <p className="line-clamp-2 text-sm font-medium text-slate-900">
                         {description ?? typeLabel ?? "—"}

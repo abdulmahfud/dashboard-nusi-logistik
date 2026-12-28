@@ -122,7 +122,7 @@ export function WalletRecentTransactions({
             </TableHeader>
             <TableBody>
               {rows.map((row, idx) => {
-                const { icon: TypeIcon, tone } = getTxTypeMeta(row.type);
+                const { icon: TypeIcon, tone } = getTxTypeMeta(row.type, row);
                 const typeKey =
                   typeof row.type === "string" ? row.type.toLowerCase() : "";
                 const typeLabel =

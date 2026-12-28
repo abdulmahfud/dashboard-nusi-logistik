@@ -16,8 +16,34 @@ const TYPE_META: Record<string, TxTypeMeta> = {
   adjustment: { icon: ArrowUpFromLine, tone: "out" },
 };
 
-export function getTxTypeMeta(type: unknown): TxTypeMeta {
+export type TxDirectionHint = {
+  balance_before?: number | string | null;
+  balance_after?: number | string | null;
+};
+
+function toFiniteNumber(value: number | string | null | undefined): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const n = typeof value === "string" ? parseFloat(value) : value;
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * `adjustment` dipakai utk kredit maupun debit manual (wallet.adjust) - arahnya
+ * tidak bisa ditebak dari `type` saja seperti tipe lain, jadi dibandingkan dari
+ * balance_before/balance_after kalau tersedia (selalu ada utk transaksi baru).
+ */
+export function getTxTypeMeta(type: unknown, hint?: TxDirectionHint): TxTypeMeta {
   const key = typeof type === "string" ? type.trim().toLowerCase() : "";
+
+  if (key === "adjustment" && hint) {
+    const before = toFiniteNumber(hint.balance_before);
+    const after = toFiniteNumber(hint.balance_after);
+    if (before !== null && after !== null) {
+      if (after > before) return { icon: ArrowDownToLine, tone: "in" };
+      if (after < before) return { icon: ArrowUpFromLine, tone: "out" };
+    }
+  }
+
   return TYPE_META[key] ?? { icon: CircleDot, tone: "neutral" };
 }
 
@@ -33,8 +59,14 @@ export const TX_AMOUNT_CLASS: Record<TxTone, string> = {
   neutral: "text-slate-900",
 };
 
-export function TxIconCircle({ type }: { type: unknown }) {
-  const { icon: Icon, tone } = getTxTypeMeta(type);
+export function TxIconCircle({
+  type,
+  hint,
+}: {
+  type: unknown;
+  hint?: TxDirectionHint;
+}) {
+  const { icon: Icon, tone } = getTxTypeMeta(type, hint);
   return (
     <span
       className={cn(
