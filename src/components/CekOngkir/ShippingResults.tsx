@@ -163,6 +163,7 @@ type LionApiResult = {
   status: string;
   data?: {
     shipping_cost?: number;
+    final_cost?: number;
     estimated_days?: number;
     service_type?: string;
     product?: string;
@@ -575,7 +576,10 @@ export default function ShippingResults({
       if (combinedData.lion && combinedData.lion.status === "success") {
         const lionData = combinedData.lion.data;
         if (lionData?.shipping_cost && lionData.shipping_cost > 0) {
-          const shippingCost = lionData.shipping_cost;
+          // shipping_cost dari BE selalu harga ASLI sebelum diskon/flat-ongkir
+          // (LionService::processLionTariffResponse) - harga yang ditampilkan
+          // harus final_cost, bukan shipping_cost, supaya diskon kebawa.
+          const shippingCost = lionData.final_cost ?? lionData.shipping_cost;
           const estimatedDays = lionData.estimated_days || 5;
           const productName = lionData.product || "REGPACK";
           const discountFields = extractDiscountFields(
